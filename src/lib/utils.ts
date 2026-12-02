@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { get, type FieldValues, type UseFormReturn } from "react-hook-form"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -59,6 +60,27 @@ export function diff<T extends object>(
     }
   }
   return changed
+}
+
+export function pickDirtyValues<
+  TFieldValues extends FieldValues,
+  TContext = unknown,
+  TTransformedValues extends object = TFieldValues,
+>(
+  form: UseFormReturn<TFieldValues, TContext, TTransformedValues>,
+  values: TTransformedValues,
+): Partial<TTransformedValues> {
+  const current = form.getValues()
+  const { defaultValues } = form.formState
+  const picked: Partial<TTransformedValues> = {}
+
+  for (const [key, value] of Object.entries(values)) {
+    if (!deepEqual(get(current, key), get(defaultValues, key))) {
+      picked[key as keyof TTransformedValues] =
+        value as TTransformedValues[keyof TTransformedValues]
+    }
+  }
+  return picked
 }
 
 export function humanize(input: string) {

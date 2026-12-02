@@ -12,6 +12,7 @@ import { UserRole, InternalRoles } from "@/types/users"
 import { useGetUser, useUpdateUser, useChangeUserGroup } from "@/queries/users"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as Forms from "@/components/forms"
@@ -49,6 +50,7 @@ export default function EditUserForm({
       groupId: user?.relationships.group?.data?.id ?? null,
       metadata: recordToMetadataPairs(user?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const role = useWatch({ control: form.control, name: "role" })
@@ -56,20 +58,21 @@ export default function EditUserForm({
 
   const handleSubmit = useCallback(
     async (values: Schemas.Users.UpdateValues) => {
+      const changes = pickDirtyValues(form, values)
       const currentGroupId = user?.relationships.group?.data?.id ?? null
-      const newGroupId = values.groupId ?? null
+      const newGroupId = changes.groupId ?? null
 
-      if (newGroupId !== currentGroupId) {
+      if (changes.groupId !== undefined && newGroupId !== currentGroupId) {
         await changeGroup.mutateAsync({
           userId: user!.id,
           groupId: newGroupId,
         })
       }
 
-      await updateUser.mutateAsync(values)
+      await updateUser.mutateAsync(changes)
       toast({ message: "User updated", variant: "success" })
     },
-    [updateUser, changeGroup, user],
+    [form, updateUser, changeGroup, user],
   )
 
   return (

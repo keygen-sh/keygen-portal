@@ -27,6 +27,7 @@ import { useGetGroup } from "@/queries/groups"
 import { LicenseMode } from "@/types/licenses"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { settleCreateEntitlements } from "@/lib/entitlements"
 import { settleCreateUsers } from "@/lib/users"
 
@@ -107,6 +108,7 @@ export default function EditLicenseForm({
           },
         }
       : undefined,
+    resetOptions: { keepDirtyValues: true },
   })
 
   const selectedPolicyId = useWatch({ control: form.control, name: "policyId" })
@@ -119,6 +121,8 @@ export default function EditLicenseForm({
   const handleSubmit = useCallback(
     async (values: Schemas.Licenses.UpdateValues) => {
       if (!license) return
+
+      const changes = pickDirtyValues(form, values)
 
       const entitlementIds = await settleCreateEntitlements({
         form,
@@ -170,7 +174,7 @@ export default function EditLicenseForm({
           userIds: detachUserIds,
         })
 
-      if (newOwnerId !== currentOwnerId) {
+      if (changes.ownerId !== undefined && newOwnerId !== currentOwnerId) {
         await changeOwner.mutateAsync({
           licenseId: license.id,
           ownerId: newOwnerId,
@@ -183,17 +187,17 @@ export default function EditLicenseForm({
           userIds: attachUserIds,
         })
 
-      const newGroupId = values.groupId ?? null
-      if (newGroupId !== currentGroupId) {
+      const newGroupId = changes.groupId ?? null
+      if (changes.groupId !== undefined && newGroupId !== currentGroupId) {
         await changeGroup.mutateAsync({
           licenseId: license.id,
           groupId: newGroupId,
         })
       }
 
-      await updateLicense.mutateAsync(values)
+      await updateLicense.mutateAsync(changes)
 
-      const newPolicyId = values.policyId
+      const newPolicyId = changes.policyId
       if (newPolicyId && newPolicyId !== currentPolicyId) {
         await changePolicy.mutateAsync({
           licenseId: license.id,

@@ -10,6 +10,7 @@ import * as Schemas from "@/schemas"
 import { useGetGroup, useUpdateGroup } from "@/queries/groups"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as Forms from "@/components/forms"
@@ -43,14 +44,15 @@ export default function EditGroupForm({
       maxMachines: group?.attributes.maxMachines ?? null,
       metadata: recordToMetadataPairs(group?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Groups.UpdateValues) => {
-      await updateGroup.mutateAsync(values)
+      await updateGroup.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Group updated", variant: "success" })
     },
-    [updateGroup],
+    [form, updateGroup],
   )
 
   return (

@@ -8,6 +8,7 @@ import * as Schemas from "@/schemas"
 import { useGetComponent, useUpdateComponent } from "@/queries/components"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
@@ -39,14 +40,15 @@ export default function EditComponentForm({
       name: component?.attributes.name ?? "",
       metadata: recordToMetadataPairs(component?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Components.UpdateValues) => {
-      await updateComponent.mutateAsync(values)
+      await updateComponent.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Component updated", variant: "success" })
     },
-    [updateComponent],
+    [form, updateComponent],
   )
 
   return (

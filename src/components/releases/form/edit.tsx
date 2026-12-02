@@ -21,6 +21,7 @@ import {
 } from "@/queries/releases"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import * as Forms from "@/components/forms"
 import * as Releases from "@/components/releases"
@@ -74,11 +75,14 @@ export default function EditReleaseForm({
       },
       packageId: currentPackageId,
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Releases.UpdateValues) => {
       if (!release) return
+
+      const changes = pickDirtyValues(form, values)
 
       const currentEntitlementIds = releaseConstraints
         .map((c) => c.relationships.entitlement?.data?.id ?? "")
@@ -108,17 +112,21 @@ export default function EditReleaseForm({
           entitlementIds: attachEntitlementIds,
         })
 
-      const selectedPackageId = values.packageId ?? null
-      if (selectedPackageId !== currentPackageId)
+      const selectedPackageId = changes.packageId ?? null
+      if (
+        changes.packageId !== undefined &&
+        selectedPackageId !== currentPackageId
+      )
         await changePackage.mutateAsync({
           releaseId: release.id,
           packageId: selectedPackageId,
         })
 
-      await updateRelease.mutateAsync(values)
+      await updateRelease.mutateAsync(changes)
       toast({ message: "Release updated", variant: "success" })
     },
     [
+      form,
       release,
       updateRelease,
       releaseConstraints,

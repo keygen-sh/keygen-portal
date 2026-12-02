@@ -378,7 +378,7 @@ export type AllFormValues = CombineFormValues<
 >
 
 export type CreateValues = z.output<typeof CreateSchema>
-export type UpdateValues = z.output<typeof UpdateSchema>
+export type UpdateValues = Partial<z.output<typeof UpdateSchema>>
 export type AllValues = CombineFormValues<
   BaseValues,
   CreateValues,

@@ -9,6 +9,7 @@ import * as Schemas from "@/schemas"
 import { useGetEntitlement, useUpdateEntitlement } from "@/queries/entitlements"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as Forms from "@/components/forms"
@@ -40,14 +41,15 @@ export default function EditEntitlementForm({
       code: entitlement?.attributes.code,
       metadata: recordToMetadataPairs(entitlement?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Entitlements.UpdateValues) => {
-      await updateEntitlement.mutateAsync(values)
+      await updateEntitlement.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Entitlement updated", variant: "success" })
     },
-    [updateEntitlement],
+    [form, updateEntitlement],
   )
 
   return (

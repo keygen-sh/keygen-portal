@@ -10,6 +10,7 @@ import * as Schemas from "@/schemas"
 import { useGetArtifact, useUpdateArtifact } from "@/queries/artifacts"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as Forms from "@/components/forms"
@@ -42,16 +43,17 @@ export default function EditArtifactForm({
       checksum: artifact?.attributes.checksum ?? null,
       metadata: recordToMetadataPairs(artifact?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Artifacts.UpdateValues) => {
       if (!artifact) return
 
-      await updateArtifact.mutateAsync(values)
+      await updateArtifact.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Artifact updated", variant: "success" })
     },
-    [artifact, updateArtifact],
+    [form, artifact, updateArtifact],
   )
 
   return (

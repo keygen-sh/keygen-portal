@@ -14,6 +14,7 @@ import {
 } from "@/queries/machines"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as Forms from "@/components/forms"
@@ -54,16 +55,18 @@ export default function EditMachineForm({
       groupId: machine?.relationships.group?.data?.id ?? null,
       ownerId: machine?.relationships.owner?.data?.id ?? null,
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Machines.UpdateValues) => {
       if (!machine) return
 
+      const changes = pickDirtyValues(form, values)
       const currentOwnerId = machine.relationships.owner?.data?.id ?? null
-      const newOwnerId = values.ownerId ?? null
+      const newOwnerId = changes.ownerId ?? null
 
-      if (newOwnerId !== currentOwnerId) {
+      if (changes.ownerId !== undefined && newOwnerId !== currentOwnerId) {
         await changeOwner.mutateAsync({
           machineId: machine.id,
           ownerId: newOwnerId,
@@ -71,19 +74,19 @@ export default function EditMachineForm({
       }
 
       const currentGroupId = machine.relationships.group?.data?.id ?? null
-      const newGroupId = values.groupId ?? null
+      const newGroupId = changes.groupId ?? null
 
-      if (newGroupId !== currentGroupId) {
+      if (changes.groupId !== undefined && newGroupId !== currentGroupId) {
         await changeGroup.mutateAsync({
           machineId: machine.id,
           groupId: newGroupId,
         })
       }
 
-      await updateMachine.mutateAsync(values)
+      await updateMachine.mutateAsync(changes)
       toast({ message: "Machine updated", variant: "success" })
     },
-    [machine, updateMachine, changeGroup, changeOwner],
+    [form, machine, updateMachine, changeGroup, changeOwner],
   )
 
   return (

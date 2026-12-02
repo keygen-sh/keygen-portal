@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useParams } from "@tanstack/react-router"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import {
   useGetPolicy,
@@ -61,11 +62,14 @@ export default function EditPolicyForm({
           },
         }
       : undefined,
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Policies.UpdateValues) => {
       if (!policy) return
+
+      const changes = pickDirtyValues(form, values)
 
       const createdEntitlementIds = await settleCreateEntitlements({
         form,
@@ -94,7 +98,7 @@ export default function EditPolicyForm({
           entitlementIds: attachEntitlementIds,
         })
 
-      await updatePolicy.mutateAsync(values)
+      await updatePolicy.mutateAsync(changes)
       toast({ message: "Policy updated", variant: "success" })
     },
     [

@@ -7,6 +7,7 @@ import * as Schemas from "@/schemas"
 import { useGetCurrentUser, useUpdateCurrentUser } from "@/queries/users"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import * as Users from "@/components/users"
 import * as Forms from "@/components/forms"
@@ -35,14 +36,15 @@ export default function EditProfileForm({
       firstName: user?.attributes.firstName ?? null,
       lastName: user?.attributes.lastName ?? null,
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Users.UpdateValues) => {
-      await updateUser.mutateAsync(values)
+      await updateUser.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Profile updated", variant: "success" })
     },
-    [updateUser],
+    [form, updateUser],
   )
 
   return (

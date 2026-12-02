@@ -10,6 +10,7 @@ import * as Schemas from "@/schemas"
 import { useGetPackage, useUpdatePackage } from "@/queries/packages"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as Forms from "@/components/forms"
@@ -42,16 +43,17 @@ export default function EditPackageForm({
       engine: pkg?.attributes.engine ?? null,
       metadata: recordToMetadataPairs(pkg?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Packages.UpdateValues) => {
       if (!pkg) return
 
-      await updatePackage.mutateAsync(values)
+      await updatePackage.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Package updated", variant: "success" })
     },
-    [pkg, updatePackage],
+    [form, pkg, updatePackage],
   )
 
   return (

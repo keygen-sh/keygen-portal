@@ -7,6 +7,7 @@ import * as Schemas from "@/schemas"
 import { useGetProcess, useUpdateProcess } from "@/queries/processes"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as Forms from "@/components/forms"
@@ -36,14 +37,15 @@ export default function EditProcessForm({
     values: {
       metadata: recordToMetadataPairs(process?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Processes.UpdateValues) => {
-      await updateProcess.mutateAsync(values)
+      await updateProcess.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Process updated", variant: "success" })
     },
-    [updateProcess],
+    [form, updateProcess],
   )
 
   return (

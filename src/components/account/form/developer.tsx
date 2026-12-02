@@ -6,6 +6,7 @@ import * as Schemas from "@/schemas"
 import { useGetAccount, useUpdateAccount } from "@/queries/accounts"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import * as Forms from "@/components/forms"
 import * as Account from "@/components/account"
@@ -25,14 +26,15 @@ export default function DeveloperForm({ title, onClose }: DeveloperFormProps) {
       apiVersion: account?.attributes.apiVersion ?? "",
       protected: account?.attributes.protected ?? false,
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Account.DeveloperValues) => {
-      await updateAccount.mutateAsync(values)
+      await updateAccount.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Developer settings updated", variant: "success" })
     },
-    [updateAccount],
+    [form, updateAccount],
   )
 
   return (

@@ -9,6 +9,7 @@ import {
 } from "@/queries/accounts"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import * as Forms from "@/components/forms"
 import * as Account from "@/components/account"
@@ -39,14 +40,15 @@ export default function EditLicensePermissionsForm({
         defaultLicensePermissions?.attributes.value ?? null,
       defaultUserPermissions: defaultUserPermissions?.attributes.value ?? null,
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Account.PermissionsValues) => {
-      await updatePermissions.mutateAsync(values)
+      await updatePermissions.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Permissions updated", variant: "success" })
     },
-    [updatePermissions],
+    [form, updatePermissions],
   )
 
   return (

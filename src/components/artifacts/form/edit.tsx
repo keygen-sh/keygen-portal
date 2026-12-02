@@ -37,7 +37,7 @@ export default function EditArtifactForm({
     resolver: zodResolver(Schemas.Artifacts.UpdateSchema),
     mode: "onChange",
     values: {
-      filesize: artifact?.attributes.filesize ?? 0,
+      filesize: artifact?.attributes.filesize ?? null,
       signature: artifact?.attributes.signature ?? null,
       checksum: artifact?.attributes.checksum ?? null,
       metadata: recordToMetadataPairs(artifact?.attributes.metadata),

@@ -97,9 +97,6 @@ export default function EditLicenseForm({
     values: license
       ? {
           ...Schemas.Licenses.getFormValuesFromLicense(license, currentPolicy),
-          expiry: license.attributes.expiry
-            ? license.attributes.expiry.slice(0, 16)
-            : null,
           entitlements: {
             attach: attachedLicenseEntitlements.map((e) => e.id),
             create: [],

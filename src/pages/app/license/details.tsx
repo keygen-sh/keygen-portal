@@ -136,6 +136,7 @@ export default function LicenseDetails() {
     isLoading: licenseLoading,
     isFetching: licenseFetching,
     isError: licenseError,
+    refetch: refetchLicense,
   } = useGetLicense(id)
   const removeLicense = useRemoveLicense(id)
   const suspendLicense = useSuspendLicense(id)
@@ -334,6 +335,7 @@ export default function LicenseDetails() {
                   <Can permission="license.update">
                     <DropdownMenuItem
                       onClick={(e) => {
+                        void refetchLicense()
                         toggleOpen("edit", true)
                         e.currentTarget.blur()
                       }}
@@ -529,7 +531,10 @@ export default function LicenseDetails() {
                 <Button
                   variant="outline"
                   disabled={licenseLoading}
-                  onClick={() => toggleOpen("edit", true)}
+                  onClick={() => {
+                    void refetchLicense()
+                    toggleOpen("edit", true)
+                  }}
                 >
                   Edit
                 </Button>

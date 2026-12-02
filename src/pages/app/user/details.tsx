@@ -101,6 +101,7 @@ export default function UserDetails() {
     isLoading: userLoading,
     isFetching: userFetching,
     isError: userError,
+    refetch: refetchUser,
   } = useGetUser(id)
 
   const {
@@ -272,6 +273,7 @@ export default function UserDetails() {
                   <Can permission="user.update">
                     <DropdownMenuItem
                       onClick={(e) => {
+                        void refetchUser()
                         toggleOpen("edit", true)
                         e.currentTarget.blur()
                       }}
@@ -347,7 +349,10 @@ export default function UserDetails() {
                 <Button
                   variant="outline"
                   disabled={userLoading}
-                  onClick={() => toggleOpen("edit", true)}
+                  onClick={() => {
+                    void refetchUser()
+                    toggleOpen("edit", true)
+                  }}
                 >
                   Edit
                 </Button>

@@ -73,9 +73,10 @@ export default function WebhookEndpointDetails() {
   const { id } = useParams({ from: "/$accountId/app/webhook-endpoints/$id" })
   const {
     data: webhookEndpoint,
-    isLoading,
-    isFetching,
-    isError,
+    isLoading: webhookEndpointLoading,
+    isFetching: webhookEndpointFetching,
+    isError: webhookEndpointError,
+    refetch: refetchWebhookEndpoint,
   } = useGetWebhookEndpoint(id)
   const removeWebhookEndpoint = useRemoveWebhookEndpoint(id)
 
@@ -99,7 +100,7 @@ export default function WebhookEndpointDetails() {
     attributes: false,
   })
 
-  if (isError && !isFetching) {
+  if (webhookEndpointError && !webhookEndpointFetching) {
     notFound({ throw: true })
   }
 
@@ -154,7 +155,7 @@ export default function WebhookEndpointDetails() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  disabled={isLoading}
+                  disabled={webhookEndpointLoading}
                   className="text-content-muted"
                 >
                   <EllipsisVertical className="size-5" />
@@ -164,6 +165,7 @@ export default function WebhookEndpointDetails() {
                 <Can permission="webhook-endpoint.update">
                   <DropdownMenuItem
                     onClick={(e) => {
+                      void refetchWebhookEndpoint()
                       toggleOpen("edit", true)
                       e.currentTarget.blur()
                     }}
@@ -191,8 +193,11 @@ export default function WebhookEndpointDetails() {
               <Can permission="webhook-endpoint.update">
                 <Button
                   variant="outline"
-                  disabled={isLoading}
-                  onClick={() => toggleOpen("edit", true)}
+                  disabled={webhookEndpointLoading}
+                  onClick={() => {
+                    void refetchWebhookEndpoint()
+                    toggleOpen("edit", true)
+                  }}
                 >
                   Edit
                 </Button>
@@ -200,7 +205,7 @@ export default function WebhookEndpointDetails() {
               <Can permission="webhook-endpoint.delete">
                 <Button
                   variant="outline"
-                  disabled={isLoading}
+                  disabled={webhookEndpointLoading}
                   onClick={() => toggleOpen("delete", true)}
                 >
                   Delete
@@ -459,7 +464,7 @@ export default function WebhookEndpointDetails() {
           title={`Delete ${truncateUrl(webhookEndpoint.attributes.url)}`}
           description="Are you sure you want to delete this webhook endpoint? This action cannot be undone."
           open={open.delete}
-          disabled={isLoading || removeWebhookEndpoint.isPending}
+          disabled={webhookEndpointLoading || removeWebhookEndpoint.isPending}
           onClose={() => toggleOpen("delete", false)}
           onConfirm={handleDeleteWebhookEndpoint}
           label="Delete"

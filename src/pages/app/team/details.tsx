@@ -89,6 +89,7 @@ export default function TeamDetails() {
     isLoading: userLoading,
     isFetching: userFetching,
     isError: userError,
+    refetch: refetchUser,
   } = useGetUser(id)
 
   const deleteUser = useRemoveUser(id)
@@ -202,6 +203,7 @@ export default function TeamDetails() {
                   <Can permission="user.update">
                     <DropdownMenuItem
                       onClick={(e) => {
+                        void refetchUser()
                         toggleOpen("edit", true)
                         e.currentTarget.blur()
                       }}
@@ -242,7 +244,10 @@ export default function TeamDetails() {
                 <Button
                   variant="outline"
                   disabled={userLoading}
-                  onClick={() => toggleOpen("edit", true)}
+                  onClick={() => {
+                    void refetchUser()
+                    toggleOpen("edit", true)
+                  }}
                 >
                   Edit
                 </Button>

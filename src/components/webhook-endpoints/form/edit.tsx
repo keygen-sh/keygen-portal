@@ -12,6 +12,7 @@ import {
 } from "@/queries/webhook-endpoints"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import * as Forms from "@/components/forms"
 import * as WebhookEndpoints from "@/components/webhook-endpoints"
@@ -44,14 +45,15 @@ export default function EditWebhookEndpointForm({
           webhookEndpoint,
         )
       : undefined,
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.WebhookEndpoints.UpdateValues) => {
-      await updateWebhookEndpoint.mutateAsync(values)
+      await updateWebhookEndpoint.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Webhook endpoint updated", variant: "success" })
     },
-    [updateWebhookEndpoint],
+    [form, updateWebhookEndpoint],
   )
 
   return (

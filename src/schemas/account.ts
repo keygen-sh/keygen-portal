@@ -13,10 +13,12 @@ const BaseRules = <S extends typeof BaseShape>(schema: S): S => {
 
 export const BaseSchema = BaseRules(BaseShape)
 
-const UpdateShape = z.object({
-  name: z.string().trim().min(1, "Name is required"),
-  slug: z.string().trim().min(1, "Slug is required"),
-})
+const UpdateShape = z
+  .object({
+    name: z.string().trim().min(1, "Name is required"),
+    slug: z.string().trim().min(1, "Slug is required"),
+  })
+  .partial()
 
 const UpdateRules = <S extends typeof UpdateShape>(schema: S): S => {
   return schema
@@ -24,10 +26,12 @@ const UpdateRules = <S extends typeof UpdateShape>(schema: S): S => {
 
 export const UpdateSchema = UpdateRules(UpdateShape)
 
-const DeveloperShape = z.object({
-  apiVersion: z.string().trim().min(1, "API Version is required"),
-  protected: z.boolean(),
-})
+const DeveloperShape = z
+  .object({
+    apiVersion: z.string().trim().min(1, "API Version is required"),
+    protected: z.boolean(),
+  })
+  .partial()
 
 const DeveloperRules = <S extends typeof DeveloperShape>(schema: S): S => {
   return schema

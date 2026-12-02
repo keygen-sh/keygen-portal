@@ -11,6 +11,7 @@ import { DistributionStrategy } from "@/types/products"
 import { useGetProduct, useUpdateProduct } from "@/queries/products"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 import { recordToMetadataPairs } from "@/schemas/metadata"
 
 import * as keygen from "@/keygen"
@@ -50,14 +51,15 @@ export default function EditProductForm({
       permissions: product?.attributes.permissions ?? null,
       metadata: recordToMetadataPairs(product?.attributes.metadata),
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Products.UpdateValues) => {
-      await updateProduct.mutateAsync(values)
+      await updateProduct.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Product updated", variant: "success" })
     },
-    [updateProduct],
+    [form, updateProduct],
   )
 
   return (

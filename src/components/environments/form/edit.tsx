@@ -8,6 +8,7 @@ import { Environment } from "@/types/environments"
 import { useUpdateEnvironment } from "@/queries/environments"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import * as Forms from "@/components/forms"
 import * as Environments from "@/components/environments"
@@ -37,14 +38,15 @@ export default function EditEnvironmentForm({
       name: environment.attributes.name,
       code: environment.attributes.code,
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Environments.UpdateValues) => {
-      await updateEnvironment.mutateAsync(values)
+      await updateEnvironment.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Environment updated", variant: "success" })
     },
-    [updateEnvironment],
+    [form, updateEnvironment],
   )
 
   return (

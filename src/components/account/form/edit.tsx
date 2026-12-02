@@ -7,6 +7,7 @@ import * as Schemas from "@/schemas"
 import { useGetAccount, useUpdateAccount } from "@/queries/accounts"
 
 import { toast } from "@/lib/toast"
+import { pickDirtyValues } from "@/lib/utils"
 
 import * as Forms from "@/components/forms"
 import * as Account from "@/components/account"
@@ -30,14 +31,15 @@ export default function EditAccountForm({
       name: account?.attributes.name ?? "",
       slug: account?.attributes.slug ?? "",
     },
+    resetOptions: { keepDirtyValues: true },
   })
 
   const handleSubmit = useCallback(
     async (values: Schemas.Account.UpdateValues) => {
-      await updateAccount.mutateAsync(values)
+      await updateAccount.mutateAsync(pickDirtyValues(form, values))
       toast({ message: "Account updated", variant: "success" })
     },
-    [updateAccount],
+    [form, updateAccount],
   )
 
   return (

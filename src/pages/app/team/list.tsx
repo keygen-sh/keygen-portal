@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react"
-import { useLocation, useNavigate } from "@tanstack/react-router"
+import { useLocation } from "@tanstack/react-router"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -67,7 +67,6 @@ export default function TeamPage() {
   const maxAdmins = plan?.attributes?.maxAdmins
   const planName = plan?.attributes?.name
 
-  const navigate = useNavigate()
   const location = useLocation()
 
   const [open, setOpen] = useState({ inviteTeammate: false })
@@ -125,16 +124,11 @@ export default function TeamPage() {
         pagination={pagination}
         columns={columns}
         isLoading={usersLoading}
-        onRowClick={(user) =>
-          navigate({
-            to: "/$accountId/app/team/$id",
-            params: { accountId: keygen.config.id, id: user.id },
-            state: (prev) => ({
-              ...prev,
-              from: { pathname: location.pathname },
-            }),
-          })
-        }
+        getRowLink={(user) => ({
+          to: "/$accountId/app/team/$id",
+          params: { accountId: keygen.config.id, id: user.id },
+          state: { from: { pathname: location.pathname } },
+        })}
       />
 
       <PageFooter>

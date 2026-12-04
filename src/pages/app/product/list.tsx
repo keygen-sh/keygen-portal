@@ -8,7 +8,7 @@ import { Product } from "@/types/products"
 
 import { useListProducts } from "@/queries/products"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Products from "@/components/products"
 import Can from "@/components/can"
@@ -33,7 +33,7 @@ export default function ProductsList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -57,7 +57,7 @@ export default function ProductsList() {
         pagination={pagination}
         columns={columns}
         isLoading={productsLoading}
-        onRowClick={(product) => navigateToResource(product)}
+        getRowLink={(product) => resourceLink(product)}
       />
 
       <PageFooter>

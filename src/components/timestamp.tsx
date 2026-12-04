@@ -93,7 +93,15 @@ export default function Timestamp({
           data-hovered={(hint && open) || undefined}
           onMouseEnter={scheduleOpen}
           onMouseLeave={scheduleClose}
-          onClick={isMobile ? (event) => event.stopPropagation() : undefined}
+          onClick={
+            isMobile
+              ? (event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  setOpen(!open)
+                }
+              : undefined
+          }
           className={cn(
             "group/timestamp",
             display === "raw"

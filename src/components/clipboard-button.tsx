@@ -35,6 +35,7 @@ const ClipboardButton = forwardRef<HTMLDivElement, ClipboardButtonProps>(
         ref={ref}
         {...props}
         onClick={async (e) => {
+          e.preventDefault()
           e.stopPropagation()
           await copyToClipboard(value)
           props.onClick?.(e)

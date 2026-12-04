@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 
 import { cursorFromLink, useCursorSearch } from "@/hooks/use-cursors"
 import { useFilterSearch } from "@/hooks/use-filter-search"
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 import { useTokenTableColumns } from "@/hooks/use-token-table-columns"
 
 import { Token, type TokenFilters, SubjectTokenRoles } from "@/types/tokens"
@@ -22,7 +22,7 @@ export default function TokensList() {
   const pagination = useCursorSearch()
   const { page, pageSize, cursor, goToPage } = pagination
   const columns = useTokenTableColumns()
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [filters, setFilters] = useFilterSearch<TokenFilters>({
     bearerRoles: [...SubjectTokenRoles],
@@ -63,7 +63,7 @@ export default function TokensList() {
         pagination={pagination}
         columns={columns}
         isLoading={isLoading}
-        onRowClick={(token) => navigateToResource(token)}
+        getRowLink={(token) => resourceLink(token)}
       />
 
       <PageFooter>

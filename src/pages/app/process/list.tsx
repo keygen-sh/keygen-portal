@@ -9,7 +9,7 @@ import { Process } from "@/types/processes"
 
 import { useListProcesses, type ProcessFilters } from "@/queries/processes"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Processes from "@/components/processes"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function ProcessesList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -66,7 +66,7 @@ export default function ProcessesList() {
         pagination={pagination}
         columns={columns}
         isLoading={processesLoading}
-        onRowClick={(process) => navigateToResource(process)}
+        getRowLink={(process) => resourceLink(process)}
       />
 
       <PageFooter>

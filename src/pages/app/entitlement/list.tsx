@@ -8,7 +8,7 @@ import { Entitlement } from "@/types/entitlements"
 
 import { useListEntitlements } from "@/queries/entitlements"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Entitlements from "@/components/entitlements"
 import Can from "@/components/can"
@@ -33,7 +33,7 @@ export default function EntitlementsList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -57,7 +57,7 @@ export default function EntitlementsList() {
         pagination={pagination}
         columns={columns}
         isLoading={entitlementsLoading}
-        onRowClick={(entitlement) => navigateToResource(entitlement)}
+        getRowLink={(entitlement) => resourceLink(entitlement)}
       />
 
       <PageFooter>

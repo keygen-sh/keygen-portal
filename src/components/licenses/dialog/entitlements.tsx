@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog"
 
 import { usePagination } from "@/hooks/use-pagination"
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 import { useCursors, cursorFromLink } from "@/hooks/use-cursors"
 import { useEntitlementTableColumns } from "@/hooks/use-entitlement-table-columns"
 
@@ -39,7 +39,7 @@ export default function LicenseEntitlementsDialog({
   const { cursor, goToPage } = useCursors(page, setPage)
 
   const columns = useEntitlementTableColumns()
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const {
     data: entitlements,
@@ -50,11 +50,6 @@ export default function LicenseEntitlementsDialog({
     { cursor, pageSize: PAGE_SIZE },
     { enabled: open },
   )
-
-  const handleNavigate = async (entitlement: Entitlement) => {
-    onOpenChange(false)
-    await navigateToResource(entitlement)
-  }
 
   const nextCursor = cursorFromLink(links?.next)
 
@@ -74,7 +69,8 @@ export default function LicenseEntitlementsDialog({
             pagination={{ page, pageSize: PAGE_SIZE }}
             columns={columns}
             isLoading={isLoading}
-            onRowClick={handleNavigate}
+            getRowLink={(entitlement) => resourceLink(entitlement)}
+            onRowClick={() => onOpenChange(false)}
           />
         </ScrollArea>
 

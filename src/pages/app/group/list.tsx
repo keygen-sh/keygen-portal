@@ -8,7 +8,7 @@ import { Group } from "@/types/groups"
 
 import { useListGroups } from "@/queries/groups"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Groups from "@/components/groups"
 import Can from "@/components/can"
@@ -33,7 +33,7 @@ export default function GroupsList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -57,7 +57,7 @@ export default function GroupsList() {
         pagination={pagination}
         columns={columns}
         isLoading={groupsLoading}
-        onRowClick={(group) => navigateToResource(group)}
+        getRowLink={(group) => resourceLink(group)}
       />
 
       <PageFooter>

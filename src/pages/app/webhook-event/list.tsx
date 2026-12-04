@@ -3,7 +3,7 @@ import { WebhookEvent } from "@/types/webhook-events"
 import { useListWebhookEvents } from "@/queries/webhook-events"
 
 import { cursorFromLink, useCursorSearch } from "@/hooks/use-cursors"
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 import { useWebhookEventTableColumns } from "@/hooks/use-webhook-event-table-columns"
 
 import DataTable from "@/components/data-table"
@@ -24,7 +24,7 @@ export default function WebhookEventsList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   return (
     <section className="flex h-screen flex-col">
@@ -35,7 +35,7 @@ export default function WebhookEventsList() {
         pagination={pagination}
         columns={columns}
         isLoading={isLoading}
-        onRowClick={(webhookEvent) => navigateToResource(webhookEvent)}
+        getRowLink={(webhookEvent) => resourceLink(webhookEvent)}
       />
 
       <PageFooter>

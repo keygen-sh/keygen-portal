@@ -9,7 +9,7 @@ import { License } from "@/types/licenses"
 
 import { useListLicenses, type LicenseFilters } from "@/queries/licenses"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Licenses from "@/components/licenses"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function LicensesList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -66,7 +66,7 @@ export default function LicensesList() {
         pagination={pagination}
         columns={columns}
         isLoading={licensesLoading}
-        onRowClick={(license) => navigateToResource(license)}
+        getRowLink={(license) => resourceLink(license)}
       />
 
       <PageFooter>

@@ -23,6 +23,7 @@ export function useProductTableColumns() {
       }),
       column.attr("url", {
         header: "URL",
+        meta: { link: false },
         cell: (info) => (
           <a
             href={info.getValue()}

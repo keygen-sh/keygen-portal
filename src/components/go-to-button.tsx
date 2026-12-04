@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 
 import { cn } from "@/lib/utils"
 
@@ -26,12 +26,6 @@ export default function GoToButton({
   className,
   buttonClassName,
 }: GoToProps): React.ReactElement {
-  const navigate = useNavigate()
-
-  const handleClick = async () => {
-    await navigate({ to: path, params, search })
-  }
-
   return (
     <div
       className={cn(
@@ -41,18 +35,24 @@ export default function GoToButton({
       )}
     >
       <Button
-        type="button"
+        asChild
         variant="link"
         size="link"
-        onClick={handleClick}
-        disabled={disabled}
         className={cn(
           "min-w-0 shrink text-primary group-hover/go-to-button:text-primary/80",
+          disabled && "opacity-50",
           buttonClassName,
         )}
-        aria-label={label}
       >
-        <span className="truncate">{label}</span>
+        <Link
+          to={path}
+          params={params}
+          search={search}
+          disabled={disabled}
+          aria-label={label}
+        >
+          <span className="truncate">{label}</span>
+        </Link>
       </Button>
       <div className="flex h-full shrink-0 items-center">
         <ChevronRight className="mt-0.5 size-3.5 text-primary transition-all duration-200 group-hover/go-to-button:translate-x-2 group-hover/go-to-button:text-primary!" />

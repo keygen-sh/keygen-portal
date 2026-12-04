@@ -9,7 +9,7 @@ import { Artifact } from "@/types/artifacts"
 
 import { useListArtifacts, type ArtifactFilters } from "@/queries/artifacts"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Artifacts from "@/components/artifacts"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function ArtifactsList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -65,7 +65,7 @@ export default function ArtifactsList() {
         pagination={pagination}
         columns={columns}
         isLoading={artifactsLoading}
-        onRowClick={(artifact) => navigateToResource(artifact)}
+        getRowLink={(artifact) => resourceLink(artifact)}
       />
 
       <PageFooter>

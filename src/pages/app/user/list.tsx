@@ -9,7 +9,7 @@ import { User, UserRole, type UserFilters } from "@/types/users"
 
 import { useListUsers } from "@/queries/users"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Users from "@/components/users"
 import Can from "@/components/can"
@@ -39,7 +39,7 @@ export default function UsersList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -68,7 +68,7 @@ export default function UsersList() {
         pagination={pagination}
         columns={columns}
         isLoading={usersLoading}
-        onRowClick={(user) => navigateToResource(user)}
+        getRowLink={(user) => resourceLink(user)}
       />
 
       <PageFooter>

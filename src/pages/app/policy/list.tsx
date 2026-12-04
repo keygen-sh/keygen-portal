@@ -9,7 +9,7 @@ import { Policy } from "@/types/policies"
 
 import { useListPolicies, type PolicyFilters } from "@/queries/policies"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Policies from "@/components/policies"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function PoliciesList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -66,7 +66,7 @@ export default function PoliciesList() {
         pagination={pagination}
         columns={columns}
         isLoading={policiesLoading}
-        onRowClick={(policy) => navigateToResource(policy)}
+        getRowLink={(policy) => resourceLink(policy)}
       />
 
       <PageFooter>

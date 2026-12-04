@@ -9,7 +9,7 @@ import { Component } from "@/types/components"
 
 import { useListComponents, type ComponentFilters } from "@/queries/components"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Components from "@/components/components"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function ComponentsList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -66,7 +66,7 @@ export default function ComponentsList() {
         pagination={pagination}
         columns={columns}
         isLoading={componentsLoading}
-        onRowClick={(component) => navigateToResource(component)}
+        getRowLink={(component) => resourceLink(component)}
       />
 
       <PageFooter>

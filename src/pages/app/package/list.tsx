@@ -9,7 +9,7 @@ import { Package } from "@/types/packages"
 
 import { useListPackages, type PackageFilters } from "@/queries/packages"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Packages from "@/components/packages"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function PackagesList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -65,7 +65,7 @@ export default function PackagesList() {
         pagination={pagination}
         columns={columns}
         isLoading={packagesLoading}
-        onRowClick={(pkg) => navigateToResource(pkg)}
+        getRowLink={(pkg) => resourceLink(pkg)}
       />
 
       <PageFooter>

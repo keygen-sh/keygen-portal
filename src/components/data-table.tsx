@@ -6,6 +6,7 @@ import {
   useMemo,
   useCallback,
 } from "react"
+import { Link, type HistoryState } from "@tanstack/react-router"
 import {
   flexRender,
   SortingState,
@@ -43,10 +44,17 @@ import { PaginationState } from "@/hooks/use-pagination"
 import * as Motion from "@/components/motion"
 import * as Skeletons from "@/components/skeletons"
 
+type RowLink = {
+  to: string
+  params?: Record<string, string>
+  state?: HistoryState
+}
+
 type DataTableProps<T extends TableResource> = {
   data: T[]
   pagination: PaginationState
   columns: TableColumns<T>
+  getRowLink?: (row: T) => RowLink
   onRowClick?: (row: T) => void
   staticColumns?: number
   isLoading?: boolean
@@ -57,6 +65,7 @@ export default function DataTable<T extends TableResource>({
   data,
   pagination,
   columns,
+  getRowLink,
   onRowClick,
   staticColumns = 1,
   isLoading = false,
@@ -246,6 +255,20 @@ export default function DataTable<T extends TableResource>({
     return undefined
   }
 
+  function handleRowLinkClick(event: React.MouseEvent, row: T) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return
+    }
+
+    onRowClick?.(row)
+  }
+
   return (
     <div
       className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col", className)}
@@ -377,15 +400,21 @@ export default function DataTable<T extends TableResource>({
                   {tableInstance.getRowModel().rows.length ? (
                     tableInstance.getRowModel().rows.map((row, index) => {
                       const cells = row.getVisibleCells()
+                      const rowLink = getRowLink?.(row.original)
+                      const isClickable = rowLink != null || onRowClick != null
                       return (
                         <TableRow
                           key={row.id}
-                          onClick={() => onRowClick?.(row.original)}
+                          onClick={
+                            rowLink
+                              ? undefined
+                              : () => onRowClick?.(row.original)
+                          }
                           className={cn(
                             "group/row",
                             shouldAnimate &&
                               "border-b-0 transition-opacity duration-500 starting:opacity-0",
-                            onRowClick ? "cursor-pointer" : "cursor-auto",
+                            isClickable ? "cursor-pointer" : "cursor-auto",
                           )}
                           style={
                             shouldAnimate
@@ -393,28 +422,55 @@ export default function DataTable<T extends TableResource>({
                               : undefined
                           }
                         >
-                          {cells.map((cell, columnIndex) => (
-                            <TableCell
-                              key={cell.id}
-                              className={cn(
-                                "border-b border-accent bg-background",
-                                onRowClick && "group-hover/row:bg-accent",
-                                columnIndex < cells.length - 1 && "border-r",
-                                columnIndex === clampedStaticColumns - 1 &&
-                                  "after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-12 after:bg-gradient-to-r after:from-background/50 after:to-transparent after:transition-opacity after:duration-300 after:md:w-24",
-                                columnIndex === clampedStaticColumns - 1 &&
-                                  (canScrollLeft
-                                    ? "after:opacity-100"
-                                    : "after:opacity-0"),
-                              )}
-                              style={getCellStyle(columnIndex)}
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext(),
-                              )}
-                            </TableCell>
-                          ))}
+                          {cells.map((cell, columnIndex) => {
+                            const content = flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )
+                            const meta = cell.column.columnDef.meta
+                            const cellLink =
+                              meta && "link" in meta && meta.link === false
+                                ? undefined
+                                : rowLink
+
+                            return (
+                              <TableCell
+                                key={cell.id}
+                                className={cn(
+                                  "border-b border-accent bg-background",
+                                  isClickable && "group-hover/row:bg-accent",
+                                  rowLink &&
+                                    "group-has-[a:focus-visible]/row:bg-accent",
+                                  cellLink && "relative isolate",
+                                  columnIndex < cells.length - 1 && "border-r",
+                                  columnIndex === clampedStaticColumns - 1 &&
+                                    "after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-12 after:bg-gradient-to-r after:from-background/50 after:to-transparent after:transition-opacity after:duration-300 after:md:w-24",
+                                  columnIndex === clampedStaticColumns - 1 &&
+                                    (canScrollLeft
+                                      ? "after:opacity-100"
+                                      : "after:opacity-0"),
+                                )}
+                                style={getCellStyle(columnIndex)}
+                              >
+                                {cellLink ? (
+                                  <Link
+                                    {...cellLink}
+                                    tabIndex={
+                                      columnIndex === 0 ? undefined : -1
+                                    }
+                                    onClick={(event) =>
+                                      handleRowLinkClick(event, row.original)
+                                    }
+                                    className="block outline-none before:absolute before:inset-0 before:-z-10"
+                                  >
+                                    {content}
+                                  </Link>
+                                ) : (
+                                  content
+                                )}
+                              </TableCell>
+                            )
+                          })}
                         </TableRow>
                       )
                     })

@@ -9,7 +9,7 @@ import { Machine } from "@/types/machines"
 
 import { useListMachines, type MachineFilters } from "@/queries/machines"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Machines from "@/components/machines"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function MachinesList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -66,7 +66,7 @@ export default function MachinesList() {
         pagination={pagination}
         columns={columns}
         isLoading={machinesLoading}
-        onRowClick={(machine) => navigateToResource(machine)}
+        getRowLink={(machine) => resourceLink(machine)}
       />
 
       <PageFooter>

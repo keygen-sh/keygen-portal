@@ -1,5 +1,4 @@
 import { useCallback } from "react"
-import { useNavigate } from "@tanstack/react-router"
 
 import { ScrollArea } from "@/components/ui/scroll-area"
 
@@ -26,7 +25,6 @@ import Pagination from "@/components/pagination"
 export default function RequestLogList() {
   const pagination = useCursorSearch()
   const { page, pageSize, cursor, goToPage } = pagination
-  const navigate = useNavigate()
   const { isEE } = useEdition()
 
   const [filters, setFilters] = useFilterSearch<RequestLogFilters>()
@@ -64,12 +62,10 @@ export default function RequestLogList() {
         pagination={pagination}
         columns={columns}
         isLoading={loading}
-        onRowClick={(requestLog) =>
-          navigate({
-            to: "/$accountId/app/request-logs/$id",
-            params: { accountId: keygen.config.id, id: requestLog.id },
-          })
-        }
+        getRowLink={(requestLog) => ({
+          to: "/$accountId/app/request-logs/$id",
+          params: { accountId: keygen.config.id, id: requestLog.id },
+        })}
       />
     </ScrollArea>
   )

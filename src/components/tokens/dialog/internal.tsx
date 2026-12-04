@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/dialog"
 
 import { usePagination } from "@/hooks/use-pagination"
+import { useResourceLink } from "@/hooks/use-resource-link"
 import { useCursors, cursorFromLink } from "@/hooks/use-cursors"
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
 import { useTokenTableColumns } from "@/hooks/use-token-table-columns"
 
 import { useListTokens } from "@/queries/tokens"
@@ -36,7 +36,7 @@ export default function InternalTokensDialog({
   const { page, setPage } = pagination
   const { cursor, reset, goToPage } = useCursors(page, setPage)
   const columns = useTokenTableColumns()
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [filters, setFilters] = useState<TokenFilters>({
     bearerRoles: [...InternalTokenRoles],
@@ -55,11 +55,6 @@ export default function InternalTokensDialog({
     },
     [reset],
   )
-
-  const handleNavigate = async (token: Token) => {
-    onOpenChange(false)
-    await navigateToResource(token)
-  }
 
   const nextCursor = cursorFromLink(links?.next)
 
@@ -85,7 +80,8 @@ export default function InternalTokensDialog({
             pagination={pagination}
             columns={columns}
             isLoading={isLoading}
-            onRowClick={handleNavigate}
+            getRowLink={(token) => resourceLink(token)}
+            onRowClick={() => onOpenChange(false)}
           />
         </ScrollArea>
 

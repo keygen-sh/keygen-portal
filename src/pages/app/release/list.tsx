@@ -9,7 +9,7 @@ import { Release } from "@/types/releases"
 
 import { useListReleases, type ReleaseFilters } from "@/queries/releases"
 
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 
 import * as Releases from "@/components/releases"
 import Can from "@/components/can"
@@ -37,7 +37,7 @@ export default function ReleasesList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -65,7 +65,7 @@ export default function ReleasesList() {
         pagination={pagination}
         columns={columns}
         isLoading={releasesLoading}
-        onRowClick={(release) => navigateToResource(release)}
+        getRowLink={(release) => resourceLink(release)}
       />
 
       <PageFooter>

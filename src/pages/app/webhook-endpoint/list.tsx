@@ -7,7 +7,7 @@ import { WebhookEndpoint } from "@/types/webhook-endpoints"
 import { useListWebhookEndpoints } from "@/queries/webhook-endpoints"
 
 import { cursorFromLink, useCursorSearch } from "@/hooks/use-cursors"
-import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useResourceLink } from "@/hooks/use-resource-link"
 import { useWebhookEndpointTableColumns } from "@/hooks/use-webhook-endpoint-table-columns"
 
 import * as WebhookEndpoints from "@/components/webhook-endpoints"
@@ -30,7 +30,7 @@ export default function WebhookEndpointsList() {
 
   const nextCursor = cursorFromLink(links?.next)
 
-  const navigateToResource = useResourceNavigate()
+  const resourceLink = useResourceLink()
 
   const [open, setOpen] = useState(false)
 
@@ -50,7 +50,7 @@ export default function WebhookEndpointsList() {
         pagination={pagination}
         columns={columns}
         isLoading={isLoading}
-        onRowClick={(webhookEndpoint) => navigateToResource(webhookEndpoint)}
+        getRowLink={(webhookEndpoint) => resourceLink(webhookEndpoint)}
       />
 
       <PageFooter>

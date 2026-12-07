@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
@@ -8,11 +9,13 @@ import { copyToClipboard } from "@/lib/clipboard"
 
 interface CodeProps {
   value: string
+  emptyLabel?: string
   className?: string
 }
 
 export default function Code({
   value,
+  emptyLabel,
   className,
 }: CodeProps): React.ReactElement {
   return (
@@ -42,7 +45,7 @@ export default function Code({
         </div>
       ) : (
         <p className="rounded border border-accent p-3 font-mono text-sm text-content-muted">
-          {"{}"}
+          {emptyLabel ? <Badge variant="disabled">{emptyLabel}</Badge> : "{}"}
         </p>
       )}
     </div>

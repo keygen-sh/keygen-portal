@@ -3,7 +3,10 @@ import { AttributeType } from "@/components/attribute/value"
 import { WebhookEvent } from "@/types/webhook-events"
 
 export const webhookEventAttributeTypeSchema: Record<
-  keyof Omit<WebhookEvent["attributes"], "payload" | "created" | "updated">,
+  keyof Omit<
+    WebhookEvent["attributes"],
+    "payload" | "lastResponseBody" | "created" | "updated"
+  >,
   AttributeType
 > = {
   endpoint: "raw",
@@ -11,15 +14,14 @@ export const webhookEventAttributeTypeSchema: Record<
   status: "enum",
   apiVersion: "raw",
   lastResponseCode: "number",
-  lastResponseBody: "raw",
 }
 
-export function formatWebhookEventPayload(payload: string | null): string {
-  if (payload == null || payload === "") return ""
+export function formatWebhookEventBody(body: string | null): string {
+  if (body == null || body === "") return ""
 
   try {
-    return JSON.stringify(JSON.parse(payload), null, 2)
+    return JSON.stringify(JSON.parse(body), null, 2)
   } catch {
-    return payload
+    return body
   }
 }

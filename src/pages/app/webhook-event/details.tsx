@@ -50,7 +50,7 @@ import { useResourceNavigate } from "@/hooks/use-resource-navigate"
 import { toast } from "@/lib/toast"
 import { copyToClipboard } from "@/lib/clipboard"
 import { httpStatusBadgeVariant } from "@/lib/http"
-import { formatWebhookEventPayload } from "@/lib/webhook-events"
+import { formatWebhookEventBody } from "@/lib/webhook-events"
 
 import { HTTPStatusCodeDescriptions, type HTTPStatusCode } from "@/types/http"
 
@@ -293,6 +293,8 @@ export default function WebhookEventDetails() {
                           />
                         }
                       />
+                    </div>
+                    <div className="mt-4 space-y-4 md:mt-0 md:pl-3">
                       <Attribute.Field
                         label="Last response code"
                         variant="none"
@@ -308,31 +310,23 @@ export default function WebhookEventDetails() {
                         }
                       />
                     </div>
-                    <div className="mt-4 space-y-4 md:mt-0 md:pl-3">
-                      <Attribute.Field
-                        label="Last response body"
-                        variant="none"
-                        value={
-                          <Attribute.Value
-                            type="raw"
-                            value={webhookEvent.attributes.lastResponseBody}
-                            tooltip={
-                              WebhookEventAttributeDescriptions.lastResponseBody
-                            }
-                            emptyLabel="None"
-                            className="break-all"
-                          />
-                        }
-                      />
-                    </div>
                   </div>
                 </CollapsibleCard>
 
                 <CollapsibleCard title="Payload" contentClass="p-0">
                   <Code
-                    value={formatWebhookEventPayload(
+                    value={formatWebhookEventBody(
                       webhookEvent.attributes.payload,
                     )}
+                  />
+                </CollapsibleCard>
+
+                <CollapsibleCard title="Last response body" contentClass="p-0">
+                  <Code
+                    value={formatWebhookEventBody(
+                      webhookEvent.attributes.lastResponseBody,
+                    )}
+                    emptyLabel="None"
                   />
                 </CollapsibleCard>
 

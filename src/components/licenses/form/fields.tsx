@@ -390,7 +390,7 @@ function NameField({
       render={({ field }) => (
         <FormItem>
           <Forms.Field.Header
-            label="License name"
+            label="Name"
             variant={fieldVariant}
             tooltip={descriptions.name}
             optional

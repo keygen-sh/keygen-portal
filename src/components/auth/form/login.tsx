@@ -44,6 +44,7 @@ type Step = "email" | "password" | "verify" | "sso"
 const STEP_ORDER: readonly Step[] = ["email", "password", "verify", "sso"]
 
 const truncate = truncator("middle", { maxLength: 24 })
+const truncateAccount = truncator("middle", { maxLength: 18 })
 
 export default function LoginForm() {
   const navigate = useNavigate()
@@ -155,9 +156,8 @@ function EmailStep({
     const recent = getRecentAccounts().find(
       (account) => account.id === id || account.slug === id,
     )
-    if (recent?.name) return recent.name
 
-    return truncate(id)
+    return truncateAccount(recent?.name || id)
   }, [])
 
   const form = useForm<Schemas.Auth.LoginValues>({

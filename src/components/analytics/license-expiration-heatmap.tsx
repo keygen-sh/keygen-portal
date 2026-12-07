@@ -155,10 +155,7 @@ export default function LicenseExpirationHeatmap({
     entry: ExpirationHeatmapEntry,
     e: React.MouseEvent,
   ) => {
-    // Close other expanded cells if any are open
-    if (hoveredEntry?.date !== entry.date) {
-      setExpanded(false)
-    }
+    if (expanded) return
 
     open(entry, e)
   }
@@ -168,7 +165,11 @@ export default function LicenseExpirationHeatmap({
     if (!expanded) closeTooltip()
   }
 
-  const handleCellClick = () => {
+  const handleCellClick = (
+    entry: ExpirationHeatmapEntry,
+    e: React.MouseEvent,
+  ) => {
+    open(entry, e)
     setExpanded(true)
   }
 
@@ -338,7 +339,7 @@ export default function LicenseExpirationHeatmap({
                     key={entry.date}
                     onMouseEnter={(e) => handleCellMouseEnter(entry, e)}
                     onMouseLeave={handleCellMouseLeave}
-                    onClick={handleCellClick}
+                    onClick={(e) => handleCellClick(entry, e)}
                     className={cn(
                       "relative cursor-pointer outline-0 after:pointer-events-none after:absolute after:inset-0 after:bg-inherit after:transition-[inset] after:duration-75 after:ease-out after:content-[''] hover:z-10 hover:after:-inset-0.5",
                       hoveredEntry?.date === entry.date &&

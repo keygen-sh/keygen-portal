@@ -17,6 +17,7 @@ import * as fathom from "@/fathom"
 import * as keygen from "@/keygen"
 import * as Page from "@/pages/error"
 import * as Loading from "@/components/loading"
+import { Button } from "@/components/ui/button"
 
 sentry.init()
 
@@ -71,9 +72,19 @@ declare module "@tanstack/react-router" {
 }
 
 async function start(): Promise<void> {
+  let isDemoUnavailable = false
+
   if (keygen.config.isDemo) {
-    const demo = await import("@/demo")
-    demo.boot()
+    try {
+      const demo = await import("@/demo")
+      demo.boot()
+    } catch (error) {
+      if (isReloadingStaleBuild) {
+        return
+      }
+      console.error(error)
+      isDemoUnavailable = true
+    }
   }
 
   const rootElement = document.getElementById("root")!
@@ -98,9 +109,20 @@ async function start(): Promise<void> {
             storageKey="keygen.theme"
             disableTransitionOnChange
           >
-            <QueryClientProvider client={queryClient}>
-              <RouterProvider router={router} />
-            </QueryClientProvider>
+            {isDemoUnavailable ? (
+              <div className="flex h-screen w-screen flex-col items-center justify-center gap-4">
+                <p className="text-content-muted">
+                  The demo could not be loaded.
+                </p>
+                <Button size="lg" onClick={() => window.location.reload()}>
+                  Reload
+                </Button>
+              </div>
+            ) : (
+              <QueryClientProvider client={queryClient}>
+                <RouterProvider router={router} />
+              </QueryClientProvider>
+            )}
           </ThemeProvider>
         </Sentry.ErrorBoundary>
       </StrictMode>,

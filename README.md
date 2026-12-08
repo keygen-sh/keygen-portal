@@ -415,10 +415,6 @@ Portal may include features that your instance of Keygen does not support yet.
 Portal is built for Keygen Cloud first, so there are a few limitations to be
 aware of when self-hosting:
 
-- **Emails**: password reset and invite emails are sent by Keygen, and will
-  link to Keygen Cloud instead of your instance of Portal. To finish resetting
-  a password, copy the token from the link and open
-  `https://portal.example.com/<account>/auth/reset?token=<token>`.
 - **Fonts**: Portal loads our typeface from `assets.keygen.sh`, which is not
   available to other origins. A self-hosted instance of Portal will fall back
   to a system font, and browsers will log a CORS error for each font. To

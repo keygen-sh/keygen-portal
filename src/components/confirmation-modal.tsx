@@ -65,10 +65,7 @@ export default function ConfirmationModal({
     <AlertDialog open={open} onOpenChange={onClose}>
       <AlertDialogContent className={cn("p-0", className)}>
         <AlertDialogHeader
-          className={cn(
-            "px-6 pt-6 text-start",
-            children && "gap-0 p-4",
-          )}
+          className={cn("px-6 pt-6 text-start", children && "gap-0 p-4 pb-0")}
         >
           <AlertDialogTitle className="text-base">{title}</AlertDialogTitle>
           <AlertDialogDescription className={description ? "" : "sr-only"}>

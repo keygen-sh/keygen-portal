@@ -16,9 +16,9 @@ import { Session, SessionAttributeDescriptions } from "@/types/sessions"
 import { cn } from "@/lib/utils"
 import { toast } from "@/lib/toast"
 import { isCurrentSession } from "@/lib/auth"
-import { revokeSessionDescription } from "@/lib/sessions"
 
 import * as Attribute from "@/components/attribute"
+import { Notice } from "@/components/notice"
 import Timestamp from "@/components/timestamp"
 import Pagination from "@/components/pagination"
 import ClipboardValue from "@/components/clipboard-value"
@@ -26,6 +26,9 @@ import ClipboardButton from "@/components/clipboard-button"
 import ConfirmationModal from "@/components/confirmation-modal"
 
 const PAGE_SIZE = 10
+
+const REVOKE_SESSION_DESCRIPTION =
+  "This permanently revokes the session. Any browser using it will immediately be signed out."
 
 export default function ActiveSessions() {
   const [page, setPage] = useState(1)
@@ -109,13 +112,22 @@ export default function ActiveSessions() {
       <ConfirmationModal
         open={!!revoking}
         title="Revoke session"
-        description={revokeSessionDescription(revoking)}
+        description={REVOKE_SESSION_DESCRIPTION}
         label="Revoke"
         variant="destructive"
         disabled={revokeSession.isPending || logout.isPending}
         onClose={() => setRevoking(null)}
         onConfirm={handleRevoke}
-      />
+      >
+        {revoking && isCurrentSession(revoking.id) && (
+          <Notice variant="warning">
+            <Notice.Description>
+              You&apos;re currently signed in with this session, so revoking it
+              will sign you out.
+            </Notice.Description>
+          </Notice>
+        )}
+      </ConfirmationModal>
     </div>
   )
 }
@@ -161,18 +173,6 @@ function SessionRow({ session, onRevoke }: SessionRowProps) {
           </span>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation()
-            onRevoke(session)
-          }}
-          className="border-none bg-background-4 dark:bg-background-2"
-        >
-          Revoke
-        </Button>
         <button
           type="button"
           onClick={(e) => {
@@ -257,6 +257,16 @@ function SessionRow({ session, onRevoke }: SessionRowProps) {
               />
             }
           />
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => onRevoke(session)}
+            >
+              Revoke
+            </Button>
+          </div>
         </div>
       )}
     </div>

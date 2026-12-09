@@ -1,7 +1,7 @@
 import { FieldPath } from "react-hook-form"
 import { z } from "zod"
 
-import { SigningAlgorithm, TtlMode } from "@/types/files"
+import { TtlMode } from "@/types/files"
 import { CombineFormValues } from "@/types/forms"
 import { NumberSchema } from "@/schemas/numbers"
 import { MetadataPairsSchema } from "@/schemas/metadata"
@@ -64,7 +64,7 @@ const CheckOutShape = z.object({
   ttlMode: z.nativeEnum(TtlMode).default(TtlMode.Default),
   ttl: NumberSchema.nullable().default(null),
   encryptEnabled: z.boolean().default(false),
-  algorithm: z.string().default(SigningAlgorithm.Ed25519),
+  algorithm: z.string().optional(),
 })
 
 const CheckOutRules = <S extends typeof CheckOutShape>(schema: S) =>

@@ -5,7 +5,7 @@ import { useEnvironment } from "@/hooks/use-environment"
 import * as Schemas from "@/schemas"
 
 import { APIError } from "@/types/api"
-import { Encoding, TtlMode } from "@/types/files"
+import { Encoding, TtlMode, DEFAULT_SIGNING_ALGORITHM } from "@/types/files"
 import { Machine, MachineFile, type MachineFilters } from "@/types/machines"
 
 export type { MachineFilters }
@@ -184,7 +184,7 @@ export function useCheckOutMachine(machineId: string) {
       const encoding = values.encryptEnabled
         ? Encoding.Aes256Gcm
         : Encoding.Base64
-      const algorithm = `${encoding}+${values.algorithm}`
+      const algorithm = `${encoding}+${values.algorithm ?? DEFAULT_SIGNING_ALGORITHM}`
 
       return keygen.machines
         .checkOut({ id: machineId, include, ttl, algorithm })

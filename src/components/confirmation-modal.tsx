@@ -67,7 +67,7 @@ export default function ConfirmationModal({
         <AlertDialogHeader
           className={cn(
             "px-6 pt-6 text-start",
-            children && "gap-0 border-b border-accent p-4",
+            children && "gap-0 p-4",
           )}
         >
           <AlertDialogTitle className="text-base">{title}</AlertDialogTitle>

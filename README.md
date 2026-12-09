@@ -98,7 +98,7 @@ Next, configure `.env.production` to match your instance of Keygen:
 VITE_KEYGEN_HOST=licensing.example.com
 
 # The API version that Portal targets.
-VITE_KEYGEN_VERSION=1.8
+VITE_KEYGEN_VERSION=1.9
 
 # The account ID used for setting the tenant of Portal.
 # Must match KEYGEN_ACCOUNT_ID.
@@ -257,7 +257,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 
 ARG VITE_KEYGEN_HOST
-ARG VITE_KEYGEN_VERSION=1.8
+ARG VITE_KEYGEN_VERSION=1.9
 ARG VITE_KEYGEN_ACCOUNT_ID
 ARG VITE_KEYGEN_EDITION=CE
 ARG VITE_KEYGEN_MODE=singleplayer
@@ -432,7 +432,7 @@ time. Portal can be configured with the following variables:
 |                                     | Required | Default      | Description                                                                                                                                                                                                               |
 | :---------------------------------- | :------- | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `VITE_KEYGEN_HOST`                  | Yes      |              | The host that the Keygen API is accessible at, e.g. `api.keygen.sh`. Must be a hostname, without a scheme or path.                                                                                                        |
-| `VITE_KEYGEN_VERSION`               | Yes      |              | The API version that Portal targets, e.g. `1.8`.                                                                                                                                                                          |
+| `VITE_KEYGEN_VERSION`               | Yes      |              | The API version that Portal targets, e.g. `1.9`.                                                                                                                                                                          |
 | `VITE_KEYGEN_MODE`                  | Yes      |              | The mode of Keygen: either `singleplayer` for single-tenant, or `multiplayer` for multi-tenant.                                                                                                                           |
 | `VITE_KEYGEN_ACCOUNT_ID`            | Yes\*    |              | The account ID used for setting the tenant of Portal. When blank in multiplayer mode, Portal will prompt for an account when signing in, and will offer registration.<br><small>\* Required in singleplayer mode.</small> |
 | `VITE_KEYGEN_EDITION`               | No       | `CE`         | The edition of Keygen to target: either `CE` for the Community Edition, or `EE` for the Enterprise Edition.                                                                                                               |
@@ -470,7 +470,7 @@ VITE_KEYGEN_ACCOUNT_ID=1d6c6f07-6caf-4274-933c-9a360f0d03a2
 VITE_KEYGEN_EDITION=CE
 VITE_KEYGEN_MODE=singleplayer
 VITE_KEYGEN_HOST=api.keygen.localhost
-VITE_KEYGEN_VERSION=1.8
+VITE_KEYGEN_VERSION=1.9
 ```
 
 Portal talks to Keygen over TLS, so your local instance of Keygen will need a

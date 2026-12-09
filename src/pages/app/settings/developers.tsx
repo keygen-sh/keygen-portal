@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { Fragment, useCallback, useMemo, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -6,12 +6,22 @@ import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 
-import { useGetAccount } from "@/queries/accounts"
+import {
+  useGetAccount,
+  useListPublicKeys,
+  useCreatePublicKey,
+} from "@/queries/accounts"
 
 import {
-  AccountKeyDescriptions,
+  PublicKeyAlgorithm,
+  PublicKeyLabels,
+  PublicKeyDescriptions,
+  OptInPublicKeyAlgorithms,
   AccountAttributeDescriptions,
 } from "@/types/accounts"
+import { SigningAlgorithmLabels } from "@/types/files"
+
+import { toast } from "@/lib/toast"
 
 import * as Motion from "@/components/motion"
 import * as Account from "@/components/account"
@@ -51,7 +61,8 @@ export default function DevelopersPage() {
                 Developer Settings
               </h2>
               <p className="font-owners-text text-sm text-content-muted">
-                Configure API version and account protection.
+                Configure API version, signature algorithm and account
+                protection.
               </p>
             </div>
             <div className="overflow-hidden rounded border border-accent bg-background shadow-sm dark:border-none dark:bg-background-1">
@@ -94,6 +105,23 @@ export default function DevelopersPage() {
                           }
                         />
                         <Attribute.Field
+                          label="Signature algorithm"
+                          variant="none"
+                          value={
+                            <Attribute.Value
+                              type="raw"
+                              value={
+                                SigningAlgorithmLabels[
+                                  account.attributes.signatureAlgorithm
+                                ] ?? account.attributes.signatureAlgorithm
+                              }
+                              tooltip={
+                                AccountAttributeDescriptions.signatureAlgorithm
+                              }
+                            />
+                          }
+                        />
+                        <Attribute.Field
                           label="Protected"
                           variant="none"
                           value={
@@ -129,6 +157,11 @@ export default function DevelopersPage() {
                   especially for PEM encoded keys.
                 </p>
                 <p>
+                  Key pairs for newer algorithms, such as post-quantum
+                  ML-DSA-87, are opt-in and must be generated before the
+                  algorithm can be used.
+                </p>
+                <p>
                   Use the copy-to-clipboard buttons to ensure the entire public
                   key is copied correctly.
                 </p>
@@ -136,27 +169,7 @@ export default function DevelopersPage() {
             </div>
             <div className="overflow-hidden rounded border border-accent bg-background shadow-sm dark:border-none dark:bg-background-1">
               <div className="p-4">
-                {accountLoading ? (
-                  <div className="space-y-4">
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
-                  </div>
-                ) : account?.meta?.keys ? (
-                  <div className="space-y-6">
-                    <Ed25519KeyField base64Value={account.meta.keys.ed25519} />
-                    <Separator />
-                    <EcdsaKeyField base64Value={account.meta.keys.ecdsa} />
-                    <Separator />
-                    <RsaKeyField base64Value={account.meta.keys.rsa2048} />
-                  </div>
-                ) : (
-                  <span className="text-sm text-content-subdued">
-                    Cannot access public keys. This could be due to insufficient
-                    permissions or an issue with your account. Please contact
-                    your administrator for assistance.
-                  </span>
-                )}
+                <PublicKeys />
               </div>
             </div>
           </div>
@@ -166,101 +179,159 @@ export default function DevelopersPage() {
   )
 }
 
-function Ed25519KeyField({ base64Value }: { base64Value: string }) {
-  const { hex, base64 } = useMemo(() => {
-    const hexValue = atob(base64Value)
-    return { hex: hexValue, base64: base64Value }
-  }, [base64Value])
+// display order, with opt-in keys last
+const PUBLIC_KEY_ALGORITHMS: readonly PublicKeyAlgorithm[] = [
+  PublicKeyAlgorithm.Ed25519,
+  PublicKeyAlgorithm.EcdsaP256,
+  PublicKeyAlgorithm.Rsa2048,
+  PublicKeyAlgorithm.EcdsaP384,
+  PublicKeyAlgorithm.MlDsa87,
+]
+
+function PublicKeys() {
+  const { data: publicKeys, isLoading } = useListPublicKeys()
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-20 w-full" />
+      </div>
+    )
+  }
+
+  if (!publicKeys) {
+    return (
+      <span className="text-sm text-content-subdued">
+        Cannot access public keys. This could be due to insufficient permissions
+        or an issue with your account. Please contact your administrator for
+        assistance.
+      </span>
+    )
+  }
+
+  const keys = new Map(
+    publicKeys.map((publicKey) => [
+      publicKey.attributes.algorithm,
+      publicKey.attributes.key,
+    ]),
+  )
+
+  // legacy keys always exist, but opt-in keys must be generated on request
+  const algorithms = PUBLIC_KEY_ALGORITHMS.filter(
+    (algorithm) =>
+      keys.has(algorithm) || OptInPublicKeyAlgorithms.includes(algorithm),
+  )
+
+  return (
+    <div className="space-y-6">
+      {algorithms.map((algorithm, index) => {
+        const key = keys.get(algorithm)
+
+        return (
+          <Fragment key={algorithm}>
+            {index > 0 && <Separator />}
+            {key ? (
+              <PublicKeyField algorithm={algorithm} base64Value={key} />
+            ) : (
+              <GeneratePublicKeyField algorithm={algorithm} />
+            )}
+          </Fragment>
+        )
+      })}
+    </div>
+  )
+}
+
+function PublicKeyField({
+  algorithm,
+  base64Value,
+}: {
+  algorithm: PublicKeyAlgorithm
+  base64Value: string
+}) {
+  // ed25519 keys are hex encoded, while all other keys are PEM encoded
+  const isHex = algorithm === PublicKeyAlgorithm.Ed25519
+  const decoded = useMemo(() => atob(base64Value), [base64Value])
 
   return (
     <div className="space-y-2">
       <TooltipBadge
-        value="Ed25519 128-bit Verify Key"
-        tooltip={AccountKeyDescriptions.ed25519}
+        value={PublicKeyLabels[algorithm]}
+        tooltip={PublicKeyDescriptions[algorithm]}
         variant="outline"
         className="border-none p-0 text-content-loud"
       />
-      <Tabs defaultValue="hex">
+      <Tabs defaultValue={isHex ? "decoded" : "base64"}>
         <TabsSwitch
-          options={[
-            { value: "hex", label: "Hexadecimal" },
-            { value: "base64", label: "Base64 DER" },
-          ]}
+          options={
+            isHex
+              ? [
+                  { value: "decoded", label: "Hexadecimal" },
+                  { value: "base64", label: "Base64 DER" },
+                ]
+              : [
+                  { value: "base64", label: "Base64 PEM" },
+                  { value: "decoded", label: "PEM" },
+                ]
+          }
           borderless
         />
-        <TabsContent value="hex">
-          <ClipboardValue value={hex} />
+        <TabsContent value="decoded">
+          <ClipboardValue value={decoded} />
         </TabsContent>
         <TabsContent value="base64">
-          <ClipboardValue value={base64} />
+          <ClipboardValue value={base64Value} />
         </TabsContent>
       </Tabs>
     </div>
   )
 }
 
-function EcdsaKeyField({ base64Value }: { base64Value: string }) {
-  const { pem, base64 } = useMemo(() => {
-    const pemValue = atob(base64Value)
-    return { pem: pemValue, base64: base64Value }
-  }, [base64Value])
+function GeneratePublicKeyField({
+  algorithm,
+}: {
+  algorithm: PublicKeyAlgorithm
+}) {
+  const createPublicKey = useCreatePublicKey()
+
+  const handleGenerate = useCallback(() => {
+    createPublicKey.mutate(algorithm, {
+      onSuccess: () => {
+        toast({ message: "Key pair generated", variant: "success" })
+      },
+      onError: () => {
+        toast({ message: "Failed to generate key pair", variant: "error" })
+      },
+    })
+  }, [algorithm, createPublicKey])
 
   return (
     <div className="space-y-2">
       <TooltipBadge
-        value="ECDSA P-256 Public Key"
-        tooltip={AccountKeyDescriptions.ecdsa}
+        value={PublicKeyLabels[algorithm]}
+        tooltip={PublicKeyDescriptions[algorithm]}
         variant="outline"
         className="border-none p-0 text-content-loud"
       />
-      <Tabs defaultValue="base64">
-        <TabsSwitch
-          options={[
-            { value: "base64", label: "Base64 PEM" },
-            { value: "pem", label: "PEM" },
-          ]}
-          borderless
-        />
-        <TabsContent value="base64">
-          <ClipboardValue value={base64} />
-        </TabsContent>
-        <TabsContent value="pem">
-          <ClipboardValue value={pem} />
-        </TabsContent>
-      </Tabs>
-    </div>
-  )
-}
-
-function RsaKeyField({ base64Value }: { base64Value: string }) {
-  const { pem, base64 } = useMemo(() => {
-    const pemValue = atob(base64Value)
-    return { pem: pemValue, base64: base64Value }
-  }, [base64Value])
-
-  return (
-    <div className="space-y-2">
-      <TooltipBadge
-        value="RSA 2048-bit Public Key"
-        tooltip={AccountKeyDescriptions.rsa2048}
-        variant="outline"
-        className="border-none p-0 text-content-loud"
-      />
-      <Tabs defaultValue="base64">
-        <TabsSwitch
-          options={[
-            { value: "base64", label: "Base64 PEM" },
-            { value: "pem", label: "PEM" },
-          ]}
-          borderless
-        />
-        <TabsContent value="base64">
-          <ClipboardValue value={base64} />
-        </TabsContent>
-        <TabsContent value="pem">
-          <ClipboardValue value={pem} />
-        </TabsContent>
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-content-subdued">
+          A key pair hasn't been generated for this algorithm yet. Once
+          generated, a key pair cannot be replaced or removed.
+        </p>
+        <Can permission="account.update">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleGenerate}
+            disabled={createPublicKey.isPending}
+            className="border-none bg-background-4 dark:bg-background-2"
+          >
+            {createPublicKey.isPending ? "Generating..." : "Generate Key Pair"}
+          </Button>
+        </Can>
+      </div>
     </div>
   )
 }

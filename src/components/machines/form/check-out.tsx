@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useParams } from "@tanstack/react-router"
@@ -38,6 +38,9 @@ import { useGetMachine, useCheckOutMachine } from "@/queries/machines"
 
 import * as Forms from "@/components/forms"
 import MultiSelect from "@/components/multi-select"
+import SigningAlgorithmOptions from "@/components/signing-algorithm-options"
+
+import { useSigningAlgorithms } from "@/hooks/use-signing-algorithms"
 import { Copy } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -80,6 +83,8 @@ export default function CheckOutMachineForm({
     ? differenceInSeconds(parseISO(expiry), new Date())
     : null
 
+  const { defaultAlgorithm } = useSigningAlgorithms()
+
   const [showResult, setShowResult] = useState(false)
   const [certificate, setCertificate] = useState("")
 
@@ -95,9 +100,17 @@ export default function CheckOutMachineForm({
       encryptEnabled: false,
       include: [],
       ttl: SECONDS_PER_DAY * 30,
-      algorithm: SigningAlgorithm.Ed25519,
+      algorithm: defaultAlgorithm,
     },
   })
+
+  // the account may load after the form mounts, so keep the default signing
+  // algorithm in sync with the account's unless it has been changed
+  useEffect(() => {
+    if (form.getFieldState("algorithm").isDirty) return
+
+    form.resetField("algorithm", { defaultValue: defaultAlgorithm })
+  }, [form, defaultAlgorithm])
 
   const ttlMode = useWatch({ control: form.control, name: "ttlMode" })
   const encryptEnabled = useWatch({
@@ -314,11 +327,7 @@ export default function CheckOutMachineForm({
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {Object.values(SigningAlgorithm).map((alg) => (
-                                <SelectItem key={alg} value={alg}>
-                                  {SigningAlgorithmLabels[alg]}
-                                </SelectItem>
-                              ))}
+                              <SigningAlgorithmOptions />
                             </SelectContent>
                           </Select>
                         </FormControl>

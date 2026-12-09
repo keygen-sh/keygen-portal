@@ -60,6 +60,11 @@ import {
 } from "@/demo/server"
 import { entitlementsForLicense } from "@/demo/handlers/entitlements"
 import {
+  SIGNATURE_ALGORITHMS,
+  accountSignatureAlgorithm,
+  hasKeyPair,
+} from "@/demo/handlers/signatures"
+import {
   assertGroupCapacity,
   assertGroupCompatible,
   requestedGroup,
@@ -83,15 +88,8 @@ const CERTIFICATE_LINE_LENGTH = 60
 const SIGNATURE_BYTES = 64
 const IV_BYTES = 12
 const TAG_BYTES = 16
-const DEFAULT_SIGNING_ALGORITHM = "ed25519"
 const ENCRYPTION_ALGORITHM = "aes-256-gcm"
 const ENCODING_ALGORITHMS = ["base64", ENCRYPTION_ALGORITHM]
-const SIGNING_ALGORITHMS = [
-  DEFAULT_SIGNING_ALGORITHM,
-  "rsa-pss-sha256",
-  "rsa-sha256",
-  "ecdsa-p256",
-]
 const LEGACY_USER_INCLUDE = "license.user"
 const OWNER_INCLUDE = "license.owner"
 const STRING_ATTRIBUTES = ["name", "ip", "hostname", "platform"]
@@ -856,11 +854,14 @@ function checkoutError(
   })
 }
 
-function defaultSigningAlgorithm(policy: MockRow | undefined): string {
+function defaultSigningAlgorithm(
+  ctx: MockContext,
+  policy: MockRow | undefined,
+): string {
   const scheme = stringOrNull(policy?.attributes.scheme)
   return scheme != null && scheme in SCHEME_SIGNING_ALGORITHMS
     ? SCHEME_SIGNING_ALGORITHMS[scheme]
-    : DEFAULT_SIGNING_ALGORITHM
+    : accountSignatureAlgorithm(ctx.account)
 }
 
 function requestedIncludes(
@@ -939,7 +940,7 @@ function checkoutOptions(
   const algorithm =
     requested != null && requested !== ""
       ? requested
-      : `${encrypt ? ENCRYPTION_ALGORITHM : "base64"}+${defaultSigningAlgorithm(policy)}`
+      : `${encrypt ? ENCRYPTION_ALGORITHM : "base64"}+${defaultSigningAlgorithm(ctx, policy)}`
   const [encoding, signing = ""] = algorithm.split("+", 2)
 
   if (!ENCODING_ALGORITHMS.includes(encoding)) {
@@ -951,12 +952,21 @@ function checkoutOptions(
       ),
     )
   }
-  if (!SIGNING_ALGORITHMS.includes(signing)) {
+  if (!SIGNATURE_ALGORITHMS.includes(signing)) {
     fail(
       checkoutError(
         "algorithm",
         "CHECKOUT_ALGORITHM_INVALID",
         "invalid signing algorithm",
+      ),
+    )
+  }
+  if (!hasKeyPair(ctx.account, signing)) {
+    fail(
+      checkoutError(
+        "algorithm",
+        "CHECKOUT_ALGORITHM_INVALID",
+        "invalid signing algorithm (key pair not found)",
       ),
     )
   }

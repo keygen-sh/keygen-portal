@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form"
 
 import * as Schemas from "@/schemas"
 
+import { DEFAULT_SIGNING_ALGORITHM } from "@/types/files"
+
 import { useGetAccount, useUpdateAccount } from "@/queries/accounts"
 
 import { toast } from "@/lib/toast"
@@ -24,6 +26,8 @@ export default function DeveloperForm({ title, onClose }: DeveloperFormProps) {
     mode: "onChange",
     values: {
       apiVersion: account?.attributes.apiVersion ?? "",
+      signatureAlgorithm:
+        account?.attributes.signatureAlgorithm ?? DEFAULT_SIGNING_ALGORITHM,
       protected: account?.attributes.protected ?? false,
     },
     resetOptions: { keepDirtyValues: true },
@@ -51,7 +55,7 @@ export default function DeveloperForm({ title, onClose }: DeveloperFormProps) {
         >
           <div className="space-y-4">
             <Account.Form.Fields
-              include={["apiVersion", "protected"]}
+              include={["apiVersion", "signatureAlgorithm", "protected"]}
               fieldVariant="stacking"
             />
           </div>

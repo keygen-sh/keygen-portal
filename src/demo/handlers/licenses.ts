@@ -67,6 +67,11 @@ import {
 } from "@/demo/server"
 import { LicensePermissions, LicenseStatus } from "@/types/licenses"
 import { entitlementsForLicense } from "./entitlements"
+import {
+  SIGNATURE_ALGORITHMS,
+  accountSignatureAlgorithm,
+  hasKeyPair,
+} from "./signatures"
 
 const TYPE = "licenses"
 const LABEL = "license"
@@ -86,15 +91,8 @@ const ACTIVITY_WINDOW = 90 * DAY
 const DEFAULT_CHECKOUT_TTL = 2592000
 const MIN_CHECKOUT_TTL = 3600
 const CERTIFICATE_LINE_LENGTH = 60
-const DEFAULT_ALGORITHM = "base64+ed25519"
 const ENCRYPTION_ALGORITHM = "aes-256-gcm"
 const ENCODING_ALGORITHMS = ["base64", ENCRYPTION_ALGORITHM]
-const SIGNING_ALGORITHMS = [
-  "ed25519",
-  "ecdsa-p256",
-  "rsa-pss-sha256",
-  "rsa-sha256",
-]
 const CHECKOUT_INCLUDES = [
   "entitlements",
   "environment",
@@ -1477,7 +1475,10 @@ function wrapLines(value: string, width: number): string {
 
 function checkoutAlgorithm(ctx: MockContext): string {
   const raw = ctx.query.get("algorithm")
-  const algorithm = raw == null || raw === "" ? DEFAULT_ALGORITHM : raw
+  const algorithm =
+    raw == null || raw === ""
+      ? `base64+${accountSignatureAlgorithm(ctx.account)}`
+      : raw
   const [encoding, signing, ...rest] = algorithm.split("+")
 
   if (rest.length > 0 || !ENCODING_ALGORITHMS.includes(encoding)) {
@@ -1490,11 +1491,22 @@ function checkoutAlgorithm(ctx: MockContext): string {
       }),
     )
   }
-  if (signing == null || !SIGNING_ALGORITHMS.includes(signing)) {
+  if (signing == null || !SIGNATURE_ALGORITHMS.includes(signing)) {
     fail(
       errors(400, {
         title: "Bad request",
         detail: "invalid signing algorithm",
+        code: "CHECKOUT_ALGORITHM_INVALID",
+        source: { parameter: "algorithm" },
+      }),
+    )
+  }
+
+  if (!hasKeyPair(ctx.account, signing)) {
+    fail(
+      errors(400, {
+        title: "Bad request",
+        detail: "invalid signing algorithm (key pair not found)",
         code: "CHECKOUT_ALGORITHM_INVALID",
         source: { parameter: "algorithm" },
       }),

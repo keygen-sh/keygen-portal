@@ -29,6 +29,12 @@ import {
   uuid,
 } from "@/demo/server"
 import { EventTypes } from "@/types/events"
+import {
+  DEFAULT_SIGNATURE_ALGORITHM,
+  SIGNATURE_ALGORITHMS,
+  accountSignatureAlgorithm,
+  hasKeyPair,
+} from "./signatures"
 
 const TYPE = "webhook-endpoints"
 const LABEL = "webhook endpoint"
@@ -38,14 +44,7 @@ const MAX_URL_LENGTH = 4096
 const URL_PROTOCOL = "https:"
 const BLOCKED_URL_HOSTS = ["localhost", "keygen.sh"]
 const HOST_PATTERN = /^.*?\.[a-zA-Z]{2,}$/
-const DEFAULT_SIGNATURE_ALGORITHM = "ed25519"
-const SIGNATURE_ALGORITHMS = [
-  "ed25519",
-  "ecdsa-p256",
-  "rsa-pss-sha256",
-  "rsa-sha256",
-]
-const DEFAULT_API_VERSION = "1.8"
+const DEFAULT_API_VERSION = "1.9"
 const SUPPORTED_API_VERSIONS = [
   "1.0",
   "1.1",
@@ -56,6 +55,7 @@ const SUPPORTED_API_VERSIONS = [
   "1.6",
   "1.7",
   "1.8",
+  "1.9",
 ]
 const EVENT_TYPES = new Set<string>(EventTypes)
 
@@ -213,8 +213,11 @@ function validateSubscriptions(subscriptions: unknown): string[] {
   return unique
 }
 
-function validateSignatureAlgorithm(algorithm: unknown): string {
-  if (algorithm === undefined) return DEFAULT_SIGNATURE_ALGORITHM
+function validateSignatureAlgorithm(
+  ctx: MockContext,
+  algorithm: unknown,
+): string {
+  if (algorithm === undefined) return accountSignatureAlgorithm(ctx.account)
   if (typeof algorithm !== "string") {
     failTypeMismatch("/data/attributes/signatureAlgorithm", algorithm, "string")
   }
@@ -226,6 +229,13 @@ function validateSignatureAlgorithm(algorithm: unknown): string {
           "NOT_ALLOWED",
           "unsupported signature algorithm",
         ),
+      ),
+    )
+  }
+  if (!hasKeyPair(ctx.account, algorithm)) {
+    fail(
+      unprocessable(
+        attributeError("signatureAlgorithm", "NOT_FOUND", "key pair not found"),
       ),
     )
   }
@@ -299,6 +309,7 @@ mockRoute("POST", `${MOCK_ACCOUNT}/webhook-endpoints`, (ctx) => {
   const url = validateUrl(attributes.url)
   const subscriptions = validateSubscriptions(attributes.subscriptions)
   const signatureAlgorithm = validateSignatureAlgorithm(
+    ctx,
     attributes.signatureAlgorithm,
   )
   const apiVersion = validateApiVersion(ctx, attributes.apiVersion)
@@ -330,6 +341,7 @@ mockRoute("PATCH", `${MOCK_ACCOUNT}/webhook-endpoints/:id`, (ctx) => {
   }
   if ("signatureAlgorithm" in attributes) {
     changes.signatureAlgorithm = validateSignatureAlgorithm(
+      ctx,
       attributes.signatureAlgorithm,
     )
   }

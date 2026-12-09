@@ -9,6 +9,7 @@ export enum SecondFactorMode {
 export type SecondFactorAttributes = {
   uri: string | null
   secret: string | null
+  backupCodes?: string[]
   enabled: boolean
   created: string
   updated: string

@@ -37,11 +37,13 @@ type Step = "password" | "setup"
 
 interface EnableSecondFactorFormProps {
   orphanedFactor?: SecondFactor
+  onEnabled: (factor: SecondFactor) => void
   onClose: () => void
 }
 
 export default function EnableSecondFactorForm({
   orphanedFactor,
+  onEnabled,
   onClose,
 }: EnableSecondFactorFormProps) {
   const [step, setStep] = useState<Step>("password")
@@ -52,8 +54,9 @@ export default function EnableSecondFactorForm({
       {step === "setup" && pendingFactor ? (
         <SetupStep
           factor={pendingFactor}
-          onEnabled={() => {
+          onEnabled={(enabledFactor) => {
             setPendingFactor(null)
+            onEnabled(enabledFactor)
             onClose()
             toast({
               message: "Two-factor authentication enabled",
@@ -206,7 +209,7 @@ function SetupStep({
   onClose,
 }: {
   factor: SecondFactor
-  onEnabled: () => void
+  onEnabled: (factor: SecondFactor) => void
   onClose: () => void
 }) {
   const enableSecondFactor = useEnableSecondFactor()
@@ -219,11 +222,11 @@ function SetupStep({
 
   const handleSubmit = useCallback(
     async (values: OtpValues) => {
-      await enableSecondFactor.mutateAsync({
+      const enabledFactor = await enableSecondFactor.mutateAsync({
         id: factor.id,
         otp: values.otp,
       })
-      onEnabled()
+      onEnabled(enabledFactor)
     },
     [enableSecondFactor, factor.id, onEnabled],
   )

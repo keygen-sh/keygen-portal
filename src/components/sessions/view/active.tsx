@@ -144,11 +144,11 @@ function SessionRow({ session, onRevoke }: SessionRowProps) {
   const { ip, userAgent, expiry, lastUsed, created } = session.attributes
 
   return (
-    <div
-      onClick={toggle}
-      className="flex cursor-pointer flex-col border-b border-accent p-3 transition-colors last:border-b-0 hover:bg-background-2"
-    >
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col border-b border-accent last:border-b-0">
+      <div
+        onClick={toggle}
+        className="flex cursor-pointer items-center gap-3 p-3 transition-colors hover:bg-background-2"
+      >
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="truncate font-mono text-sm text-content-loud">
@@ -191,10 +191,7 @@ function SessionRow({ session, onRevoke }: SessionRowProps) {
       </div>
 
       {open && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="mt-4 flex cursor-default flex-col gap-4"
-        >
+        <div className="flex flex-col gap-4 px-3 pt-1 pb-3">
           <Attribute.Field
             label="ID"
             variant="none"

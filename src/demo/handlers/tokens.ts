@@ -69,6 +69,8 @@ import {
   UserPermissions,
 } from "@/types/users"
 
+import { verifySecondFactor } from "./users"
+
 const TYPE = "tokens"
 const LABEL = "token"
 const TOKEN_DURATION = 2 * WEEK
@@ -77,7 +79,6 @@ const WILDCARD = "*"
 const ACTIVATION_KIND = "activation-token"
 const ACTIVATION_LIMITS = ["maxActivations", "maxDeactivations"] as const
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const OTP_PATTERN = /^\d{6}$/
 const AUTHORIZATION_HEADER = { header: "Authorization" }
 
 const UserRoleTokenKinds: Readonly<Record<string, string>> = {
@@ -455,11 +456,9 @@ function findUserByEmail(ctx: MockContext, email: string): MockRow | undefined {
   )
 }
 
-function hasEnabledSecondFactor(user: MockRow): boolean {
-  return (
-    secondFactors().find(
-      (row) => row.refs.user?.id === user.id && row.attributes.enabled === true,
-    ) != null
+function enabledSecondFactor(user: MockRow): MockRow | undefined {
+  return secondFactors().find(
+    (row) => row.refs.user?.id === user.id && row.attributes.enabled === true,
   )
 }
 
@@ -505,12 +504,13 @@ function login(
     )
   }
 
-  if (hasEnabledSecondFactor(user)) {
+  const factor = enabledSecondFactor(user)
+  if (factor) {
     const otp = bodyMeta(ctx).otp
     if (otp === undefined || otp === null) {
       fail(metaError("otp", "second factor is required", "OTP_REQUIRED", 401))
     }
-    if (typeof otp !== "string" || !OTP_PATTERN.test(otp)) {
+    if (!verifySecondFactor(factor, otp)) {
       fail(metaError("otp", "second factor must be valid", "OTP_INVALID", 401))
     }
   }

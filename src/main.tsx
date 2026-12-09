@@ -82,7 +82,7 @@ async function start(): Promise<void> {
       if (isReloadingStaleBuild) {
         return
       }
-      console.error(error)
+      console.error(new Error("Failed to load demo"), error)
       isDemoUnavailable = true
     }
   }

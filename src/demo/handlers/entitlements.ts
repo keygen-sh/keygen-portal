@@ -44,6 +44,7 @@ const entitlements = () => mockStore.table(TYPE)
 const licenseEntitlements = () => mockStore.table("license-entitlements")
 const policyEntitlements = () => mockStore.table("policy-entitlements")
 const constraints = () => mockStore.table("constraints")
+const meters = () => mockStore.table("meters")
 
 export function serializeMockEntitlement(
   ctx: MockContext,
@@ -82,6 +83,11 @@ registerMockDestroyer(TYPE, (ctx, row) => {
     (candidate) => candidate.refs.entitlement?.id === row.id,
   )) {
     constraints().delete(constraint.id)
+  }
+  for (const meter of meters().where(
+    (candidate) => candidate.refs.entitlement?.id === row.id,
+  )) {
+    meters().delete(meter.id)
   }
 
   entitlements().delete(row.id)

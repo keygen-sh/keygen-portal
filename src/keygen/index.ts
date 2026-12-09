@@ -22,6 +22,9 @@ export { products }
 import * as entitlements from "./entitlements"
 export { entitlements }
 
+import * as meters from "./meters"
+export { meters }
+
 import * as policies from "./policies"
 export { policies }
 

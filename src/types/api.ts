@@ -2,6 +2,7 @@ import { User } from "@/types/users"
 import { Arch } from "@/types/arches"
 import { Token } from "@/types/tokens"
 import { Group } from "@/types/groups"
+import { Meter } from "@/types/meters"
 import { Engine } from "@/types/engines"
 import { Policy } from "@/types/policies"
 import { Channel } from "@/types/channels"
@@ -110,6 +111,7 @@ export interface Resource<
 export type AnyResource =
   | Product
   | Entitlement
+  | Meter
   | Group
   | Policy
   | License

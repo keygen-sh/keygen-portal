@@ -122,7 +122,7 @@ export default function ActiveSessions() {
         {revoking && isCurrentSession(revoking.id) && (
           <Notice variant="warning">
             <Notice.Description>
-              You&apos;re currently signed in with this session, so revoking it
+              You&apos;re currently signed in with this session. Revoking it
               will sign you out.
             </Notice.Description>
           </Notice>

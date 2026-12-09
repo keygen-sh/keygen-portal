@@ -17,6 +17,7 @@ export default function SecurityPage() {
   const [secondFactorMode, setSecondFactorMode] = useState<SecondFactorMode>(
     SecondFactorMode.View,
   )
+  const [backupCodes, setBackupCodes] = useState<string[] | null>(null)
 
   const { data: secondFactors = [], isLoading } =
     useGetCurrentUserSecondFactor()
@@ -75,6 +76,9 @@ export default function SecurityPage() {
                 {!isLoading && secondFactorMode === SecondFactorMode.Enable ? (
                   <Users.Form.SecondFactor.Enable
                     orphanedFactor={orphanedFactor}
+                    onEnabled={(factor) =>
+                      setBackupCodes(factor.attributes.backupCodes ?? null)
+                    }
                     onClose={() => setSecondFactorMode(SecondFactorMode.View)}
                   />
                 ) : !isLoading &&
@@ -133,6 +137,11 @@ export default function SecurityPage() {
           </div>
         </div>
       </ScrollArea>
+
+      <Users.Dialog.BackupCodes
+        backupCodes={backupCodes}
+        onClose={() => setBackupCodes(null)}
+      />
     </section>
   )
 }

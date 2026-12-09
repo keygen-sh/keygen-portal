@@ -31,6 +31,7 @@ interface GuardModalProps {
     label: string
     onClick: () => void | Promise<void>
   }
+  className?: string
   children?: React.ReactNode
 }
 
@@ -43,6 +44,7 @@ export default function GuardModal({
   acknowledgment,
   isAcknowledged,
   action,
+  className,
   children,
 }: GuardModalProps) {
   const [isInternallyAcknowledged, setIsInternallyAcknowledged] =
@@ -112,7 +114,7 @@ export default function GuardModal({
             {children}
 
             {acknowledgment && (
-              <label className="mt-10 flex items-center justify-center gap-2 text-sm text-content-muted">
+              <label className="mt-6 flex items-center justify-center gap-2 text-sm text-content-muted">
                 <Checkbox
                   checked={effectiveIsAcknowledged}
                   onCheckedChange={(v) => setIsInternallyAcknowledged(!!v)}

@@ -9,6 +9,10 @@ export function isCurrentToken(tokenId: string): boolean {
   return tokenId === keygen.client.currentTokenId
 }
 
+export function isCurrentSession(sessionId: string): boolean {
+  return sessionId === keygen.client.currentSessionId
+}
+
 // get account slug from an email address, e.g. "example-com" from "example.com"
 export function accountSlugFromEmail(email: string | undefined | null): string {
   const domain = email?.split("@")[1] ?? ""

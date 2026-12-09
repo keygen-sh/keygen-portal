@@ -8,8 +8,11 @@ import { SecondFactorMode } from "@/types/second-factors"
 
 import { useGetCurrentUserSecondFactor } from "@/queries/second-factors"
 
+import * as keygen from "@/keygen"
+
 import * as Users from "@/components/users"
 import * as Motion from "@/components/motion"
+import * as Sessions from "@/components/sessions"
 import PageHeader from "@/components/page-header"
 
 export default function SecurityPage() {
@@ -134,6 +137,20 @@ export default function SecurityPage() {
                 )}
               </Motion.Resize>
             </div>
+
+            {keygen.config.isSessionAuthenticated && (
+              <>
+                <div className="flex flex-col space-y-2">
+                  <h2 className="font-owners-wide text-lg text-content-loud">
+                    Sessions
+                  </h2>
+                  <p className="font-owners-text text-sm text-content-muted">
+                    Review and revoke where you&apos;re signed in.
+                  </p>
+                </div>
+                <Sessions.View.Active />
+              </>
+            )}
           </div>
         </div>
       </ScrollArea>

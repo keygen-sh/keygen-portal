@@ -5,7 +5,7 @@ import { useEnvironment } from "@/hooks/use-environment"
 import * as Schemas from "@/schemas"
 
 import { APIError } from "@/types/api"
-import { Encoding, TtlMode } from "@/types/files"
+import { Encoding, TtlMode, DEFAULT_SIGNING_ALGORITHM } from "@/types/files"
 import {
   License,
   LicenseFile,
@@ -423,7 +423,7 @@ export function useCheckOutLicense(licenseId: string) {
       const encoding = values.encryptEnabled
         ? Encoding.Aes256Gcm
         : Encoding.Base64
-      const algorithm = `${encoding}+${values.algorithm}`
+      const algorithm = `${encoding}+${values.algorithm ?? DEFAULT_SIGNING_ALGORITHM}`
 
       return keygen.licenses
         .checkOut({ id: licenseId, include, ttl, algorithm })

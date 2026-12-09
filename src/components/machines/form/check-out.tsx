@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useCallback } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useParams } from "@tanstack/react-router"
@@ -100,17 +100,8 @@ export default function CheckOutMachineForm({
       encryptEnabled: false,
       include: [],
       ttl: SECONDS_PER_DAY * 30,
-      algorithm: defaultAlgorithm,
     },
   })
-
-  // the account may load after the form mounts, so keep the default signing
-  // algorithm in sync with the account's unless it has been changed
-  useEffect(() => {
-    if (form.getFieldState("algorithm").isDirty) return
-
-    form.resetField("algorithm", { defaultValue: defaultAlgorithm })
-  }, [form, defaultAlgorithm])
 
   const ttlMode = useWatch({ control: form.control, name: "ttlMode" })
   const encryptEnabled = useWatch({
@@ -123,14 +114,16 @@ export default function CheckOutMachineForm({
       name: "include",
     }) ?? []
   const ttl = useWatch({ control: form.control, name: "ttl" }) ?? null
-  const algorithm = useWatch({ control: form.control, name: "algorithm" })
+  // an unset algorithm falls back to the account's default signing algorithm
+  const algorithm =
+    useWatch({ control: form.control, name: "algorithm" }) ?? defaultAlgorithm
 
   const handleCheckOut = useCallback(
     (values: Schemas.Machines.CheckOutValues) => {
       const ttl = values.ttlMode === TtlMode.Expiry ? expiryTtl : values.ttl
 
       checkOutMachine.mutate(
-        { ...values, ttl },
+        { ...values, ttl, algorithm },
         {
           onSuccess: (machineFile) => {
             setCertificate(machineFile.attributes.certificate)
@@ -145,7 +138,7 @@ export default function CheckOutMachineForm({
         },
       )
     },
-    [checkOutMachine, expiryTtl],
+    [checkOutMachine, expiryTtl, algorithm],
   )
 
   const handleOpenChange = useCallback(
@@ -320,7 +313,7 @@ export default function CheckOutMachineForm({
                       >
                         <FormControl>
                           <Select
-                            value={field.value}
+                            value={field.value ?? defaultAlgorithm}
                             onValueChange={field.onChange}
                           >
                             <SelectTrigger className="w-full">

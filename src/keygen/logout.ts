@@ -3,6 +3,7 @@ import config from "@/keygen/config"
 import * as activeEnvironment from "@/keygen/active-environment"
 import * as rootEnvironment from "@/keygen/root-environment"
 import * as tokens from "@/keygen/tokens"
+import * as sessions from "@/keygen/sessions"
 
 const STORAGE_KEYS = config.isSessionAuthenticated
   ? ["tokenId"]
@@ -10,6 +11,7 @@ const STORAGE_KEYS = config.isSessionAuthenticated
 
 export async function logout() {
   const tokenId = client.currentTokenId
+  const sessionId = client.currentSessionId
 
   if (tokenId) {
     try {
@@ -17,11 +19,18 @@ export async function logout() {
     } catch (error) {
       console.error("Failed to revoke token on logout", error)
     }
+  } else if (sessionId) {
+    try {
+      await sessions.revoke({ id: sessionId })
+    } catch (error) {
+      console.error("Failed to revoke session on logout", error)
+    }
   }
 
   client.setRootToken(null)
   client.setUser(null)
   client.setTokenId(null)
+  client.setSessionId(null)
   activeEnvironment.clear()
   rootEnvironment.clear()
 

@@ -206,7 +206,7 @@ export function seedMockAccount(seed: SeedContext): void {
       name: MOCK_ACCOUNT.name,
       slug: MOCK_ACCOUNT.slug,
       protected: false,
-      apiVersion: "1.8",
+      apiVersion: "1.9",
       publicKey: DEMO_PUBLIC_KEYS.rsa2048,
       ecdsaKey: DEMO_PUBLIC_KEYS.ecdsa,
       ed25519Key: DEMO_PUBLIC_KEYS.ed25519,

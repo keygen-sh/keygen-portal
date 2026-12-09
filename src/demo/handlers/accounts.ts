@@ -48,6 +48,14 @@ import {
 } from "@/demo/server"
 import { DEFAULT_SETTINGS, DEMO_PUBLIC_KEYS } from "@/demo/seeds/account"
 import config from "@/keygen/config"
+import {
+  OPT_IN_SIGNATURE_ALGORITHMS,
+  PUBLIC_KEY_ATTRIBUTES,
+  SIGNATURE_ALGORITHMS,
+  accountSignatureAlgorithm,
+  hasKeyPair,
+  mockPublicKeyPem,
+} from "./signatures"
 import { LicensePermissions } from "@/types/licenses"
 import { UserPermissions } from "@/types/users"
 
@@ -56,11 +64,13 @@ const BILLING_TYPE = "billings"
 const PLAN_TYPE = "plans"
 const SETTING_TYPE = "settings"
 const USER_TYPE = "users"
+const PUBLIC_KEY_TYPE = "public-keys"
+const PUBLIC_KEYS = "/-/accounts/:account/public-keys"
 
 const MAX_LENGTH = 255
 const MIN_PASSWORD_LENGTH = 6
 const MAX_PASSWORD_LENGTH = 72
-const DEFAULT_API_VERSION = "1.8"
+const DEFAULT_API_VERSION = "1.9"
 const SUPPORTED_API_VERSIONS = [
   "1.0",
   "1.1",
@@ -71,6 +81,7 @@ const SUPPORTED_API_VERSIONS = [
   "1.6",
   "1.7",
   "1.8",
+  "1.9",
 ]
 const RESERVED_SLUGS = ["actions", "action"]
 const SLUG_PATTERN = /^[a-z0-9][-a-z0-9]+$/
@@ -81,6 +92,7 @@ const DOMAIN_TAKEN_DETAIL =
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const ADMIN_ROLES = ["admin"]
 const MANAGER_ROLES = ["admin", "developer"]
+const READER_ROLES = ["admin", "developer", "read-only"]
 const LICENSE_SETTING_KEY = "default_license_permissions"
 const USER_SETTING_KEY = "default_user_permissions"
 const SETTING_KEYS = [LICENSE_SETTING_KEY, USER_SETTING_KEY]
@@ -228,18 +240,6 @@ function accountStatus(account: MockRow): string {
   return (typeof state === "string" ? state : "subscribed").toUpperCase()
 }
 
-function accountMeta(account: MockRow): Record<string, unknown> {
-  const rsa2048 = btoa(String(account.attributes.publicKey))
-  return {
-    publicKey: rsa2048,
-    keys: {
-      ed25519: btoa(String(account.attributes.ed25519Key)),
-      rsa2048,
-      ecdsa: btoa(String(account.attributes.ecdsaKey)),
-    },
-  }
-}
-
 function accountRelationships(
   ctx: MockContext,
   row: MockRow,
@@ -269,6 +269,7 @@ export function serializeMockAccount(
       name: row.attributes.name ?? null,
       slug: row.attributes.slug,
       apiVersion: row.attributes.apiVersion ?? DEFAULT_API_VERSION,
+      signatureAlgorithm: accountSignatureAlgorithm(row),
       status: accountStatus(row),
       protected: row.attributes.protected === true,
       created: row.created,
@@ -276,7 +277,27 @@ export function serializeMockAccount(
     },
     relationships: accountRelationships(ctx, row),
     links: { self: `/v1/accounts/${row.id}` },
-    meta: accountMeta(row),
+  }
+}
+
+function serializeMockPublicKey(
+  account: MockRow,
+  algorithm: string,
+): MockResource | null {
+  const key = account.attributes[PUBLIC_KEY_ATTRIBUTES[algorithm]]
+  if (typeof key !== "string" || key === "") return null
+
+  return {
+    id: algorithm,
+    type: PUBLIC_KEY_TYPE,
+    attributes: { algorithm, key: btoa(key) },
+    relationships: {
+      account: {
+        links: { related: `/v1/accounts/${account.id}` },
+        data: { type: TYPE, id: account.id },
+      },
+    },
+    links: { self: `/-/accounts/${account.id}/public-keys/${algorithm}` },
   }
 }
 
@@ -467,6 +488,31 @@ function validateApiVersion(version: unknown): string {
     fail(badRequest("is invalid", { pointer: "/data/attributes/apiVersion" }))
   }
   return version
+}
+
+function validateSignatureAlgorithm(
+  account: MockRow,
+  algorithm: unknown,
+): string | null {
+  if (algorithm === null) return null
+  if (
+    typeof algorithm !== "string" ||
+    !SIGNATURE_ALGORITHMS.includes(algorithm)
+  ) {
+    fail(
+      badRequest("is invalid", {
+        pointer: "/data/attributes/signatureAlgorithm",
+      }),
+    )
+  }
+  if (!hasKeyPair(account, algorithm)) {
+    fail(
+      unprocessable(
+        attributeError("signatureAlgorithm", "NOT_FOUND", "key pair not found"),
+      ),
+    )
+  }
+  return algorithm
 }
 
 function validateProtected(value: unknown): boolean {
@@ -754,6 +800,12 @@ mockRoute("PATCH", MOCK_ACCOUNT, (ctx) => {
   }
   if ("apiVersion" in attributes) {
     changes.apiVersion = validateApiVersion(attributes.apiVersion)
+  }
+  if ("signatureAlgorithm" in attributes) {
+    changes.signatureAlgorithm = validateSignatureAlgorithm(
+      account,
+      attributes.signatureAlgorithm,
+    )
   }
   if ("protected" in attributes) {
     changes.protected = validateProtected(attributes.protected)
@@ -1043,6 +1095,69 @@ function validateSettingValue(key: string, value: unknown): string[] {
 
   return permissions
 }
+
+mockRoute("GET", PUBLIC_KEYS, (ctx) => {
+  const account = currentAccount(ctx)
+  requireRole(ctx, READER_ROLES)
+
+  const data = Object.keys(PUBLIC_KEY_ATTRIBUTES)
+    .map((algorithm) => serializeMockPublicKey(account, algorithm))
+    .filter((publicKey) => publicKey != null)
+
+  return { status: 200, body: { data } }
+})
+
+mockRoute("GET", `${PUBLIC_KEYS}/:id`, (ctx) => {
+  const account = currentAccount(ctx)
+  requireRole(ctx, READER_ROLES)
+
+  const algorithm = ctx.params.id
+  const publicKey =
+    algorithm in PUBLIC_KEY_ATTRIBUTES
+      ? serializeMockPublicKey(account, algorithm)
+      : null
+  if (!publicKey) fail(notFound("public key", algorithm))
+
+  return { status: 200, body: { data: publicKey } }
+})
+
+mockRoute("POST", PUBLIC_KEYS, (ctx) => {
+  const account = currentAccount(ctx)
+  requireRole(ctx, MANAGER_ROLES)
+
+  const { algorithm } = bodyAttributes(ctx)
+  if (typeof algorithm !== "string") {
+    fail(typeMismatch("/data/attributes/algorithm", algorithm, "string"))
+  }
+  if (!OPT_IN_SIGNATURE_ALGORITHMS.includes(algorithm)) {
+    fail(
+      unprocessable(
+        attributeError("algorithm", "NOT_ALLOWED", "unsupported algorithm"),
+      ),
+    )
+  }
+  // an existing key pair is never replaced, i.e. it'd invalidate its signatures
+  if (hasKeyPair(account, algorithm)) {
+    fail(unprocessable(attributeError("algorithm", "TAKEN", "already exists")))
+  }
+
+  accounts().patch(account.id, {
+    attributes: {
+      [PUBLIC_KEY_ATTRIBUTES[algorithm]]: mockPublicKeyPem(algorithm),
+    },
+  })
+
+  const publicKey = serializeMockPublicKey(account, algorithm)
+  if (!publicKey) fail(notFound("public key", algorithm))
+
+  return {
+    status: 201,
+    body: { data: publicKey },
+    headers: {
+      Location: `/-/accounts/${account.id}/public-keys/${algorithm}`,
+    },
+  }
+})
 
 mockRoute("GET", `${MOCK_ACCOUNT}/settings`, (ctx) => {
   const account = currentAccount(ctx)

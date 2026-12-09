@@ -19,7 +19,7 @@ const BaseShape = z.object({
   signatureAlgorithm: z
     .nativeEnum(SigningAlgorithm)
     .default(SigningAlgorithm.Ed25519),
-  apiVersion: z.nativeEnum(APIVersion).default(APIVersion.V1_8),
+  apiVersion: z.nativeEnum(APIVersion).default(APIVersion.V1_9),
   product: z.object({
     id: z.string().optional().default(""),
   }),
@@ -59,7 +59,7 @@ export const CreateDefaults: CreateFormValues = {
   url: "",
   subscriptions: ["*"],
   signatureAlgorithm: SigningAlgorithm.Ed25519,
-  apiVersion: APIVersion.V1_8,
+  apiVersion: APIVersion.V1_9,
   product: { id: "" },
 }
 

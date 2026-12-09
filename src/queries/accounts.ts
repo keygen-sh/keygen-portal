@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { APIError } from "@/types/api"
-import { Account } from "@/types/accounts"
+import { Account, PublicKey, PublicKeyAlgorithm } from "@/types/accounts"
 
 import * as Schemas from "@/schemas"
 
@@ -216,6 +216,43 @@ export function useUpdateAccountPermissions() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["account", "settings"],
+      })
+    },
+  })
+}
+
+export function useListPublicKeys() {
+  return useQuery({
+    queryKey: ["account", "public-keys"],
+    queryFn: async () => {
+      const response = await keygen.accounts.publicKeys()
+
+      if (response.errors) {
+        throw new APIError(response.errors[0])
+      }
+
+      return response.data ?? []
+    },
+  })
+}
+
+export function useCreatePublicKey() {
+  const queryClient = useQueryClient()
+
+  return useMutation<PublicKey, APIError, PublicKeyAlgorithm>({
+    mutationFn: async (algorithm) => {
+      const response = await keygen.accounts.createPublicKey({ algorithm })
+
+      if (response.errors) {
+        throw new APIError(response.errors[0])
+      }
+
+      return response.data
+    },
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["account", "public-keys"],
       })
     },
   })

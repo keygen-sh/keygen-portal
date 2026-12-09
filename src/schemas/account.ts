@@ -2,6 +2,7 @@ import { FieldPath } from "react-hook-form"
 import { z } from "zod"
 
 import { CombineFormValues } from "@/types/forms"
+import { SigningAlgorithm } from "@/types/files"
 
 const BaseShape = z.object({})
 
@@ -29,6 +30,7 @@ export const UpdateSchema = UpdateRules(UpdateShape)
 const DeveloperShape = z
   .object({
     apiVersion: z.string().trim().min(1, "API Version is required"),
+    signatureAlgorithm: z.nativeEnum(SigningAlgorithm),
     protected: z.boolean(),
   })
   .partial()

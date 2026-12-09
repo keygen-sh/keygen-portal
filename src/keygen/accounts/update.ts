@@ -9,6 +9,7 @@ interface UpdateProps {
     name?: string
     slug?: string
     apiVersion?: string
+    signatureAlgorithm?: string
     protected?: boolean
   }
 }

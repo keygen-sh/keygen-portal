@@ -3,6 +3,12 @@ import { useFormContext } from "react-hook-form"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
+  Select,
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   FormField,
   FormItem,
   FormControl,
@@ -18,6 +24,7 @@ import * as Schemas from "@/schemas"
 
 import * as Forms from "@/components/forms"
 import PermissionSelect from "@/components/permission-select"
+import SigningAlgorithmOptions from "@/components/signing-algorithm-options"
 
 type FieldNames = Schemas.Account.FieldNames
 
@@ -65,6 +72,14 @@ export default function SettingsFormFields({
               <ApiVersionField
                 key="apiVersion"
                 autoFocus={autoFocus === "apiVersion"}
+                fieldVariant={fieldVariant}
+              />
+            )
+          case "signatureAlgorithm":
+            return (
+              <SignatureAlgorithmField
+                key="signatureAlgorithm"
+                autoFocus={autoFocus === "signatureAlgorithm"}
                 fieldVariant={fieldVariant}
               />
             )
@@ -199,6 +214,52 @@ function ApiVersionField({
                 autoFocus={autoFocus}
               />
             </FormControl>
+          </Forms.Field.Header>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}
+
+function SignatureAlgorithmField({
+  autoFocus,
+  fieldVariant = "row",
+}: {
+  autoFocus?: boolean
+  fieldVariant?: FieldVariant
+}) {
+  const form = useFormContext<Schemas.Account.DeveloperValues>()
+
+  return (
+    <FormField
+      control={form.control}
+      name="signatureAlgorithm"
+      render={({ field, fieldState }) => (
+        <FormItem>
+          <Forms.Field.Header
+            label="Signature algorithm"
+            variant={fieldVariant}
+            tooltip={AccountFormFieldDescriptions.signatureAlgorithm}
+            tooltipVariant="destructive"
+          >
+            <Select
+              value={field.value ?? ""}
+              onValueChange={(value) => field.onChange(value)}
+            >
+              <FormControl>
+                <SelectTrigger
+                  className="w-full"
+                  data-invalid={!!fieldState.error}
+                  autoFocus={autoFocus}
+                >
+                  <SelectValue placeholder="Select algorithm..." />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SigningAlgorithmOptions />
+              </SelectContent>
+            </Select>
           </Forms.Field.Header>
           <FormMessage />
         </FormItem>

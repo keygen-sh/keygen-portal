@@ -25,7 +25,7 @@ import {
   WebhookEndpointEditFormFieldDescriptions,
   WebhookEndpointCreateFormFieldDescriptions,
 } from "@/types/webhook-endpoints"
-import { SigningAlgorithm, SigningAlgorithmLabels } from "@/types/files"
+import SigningAlgorithmOptions from "@/components/signing-algorithm-options"
 
 import { useListProducts } from "@/queries/products"
 
@@ -261,11 +261,7 @@ function SignatureAlgorithmField({
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                {Object.values(SigningAlgorithm).map((algorithm) => (
-                  <SelectItem key={algorithm} value={algorithm}>
-                    {SigningAlgorithmLabels[algorithm]}
-                  </SelectItem>
-                ))}
+                <SigningAlgorithmOptions />
               </SelectContent>
             </Select>
           </Forms.Field.Header>

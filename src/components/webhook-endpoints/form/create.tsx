@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as Schemas from "@/schemas"
 import { useCreateWebhookEndpoint } from "@/queries/webhook-endpoints"
 import { useResourceNavigate } from "@/hooks/use-resource-navigate"
+import { useSigningAlgorithms } from "@/hooks/use-signing-algorithms"
 
 import { toast } from "@/lib/toast"
 
@@ -21,6 +22,7 @@ export default function CreateWebhookEndpointForm({
   open,
   onOpenChange,
 }: CreateWebhookEndpointFormProps) {
+  const { defaultAlgorithm } = useSigningAlgorithms()
   const form = useForm<
     Schemas.WebhookEndpoints.CreateFormValues,
     unknown,
@@ -28,7 +30,10 @@ export default function CreateWebhookEndpointForm({
   >({
     resolver: zodResolver(Schemas.WebhookEndpoints.CreateSchema),
     mode: "onChange",
-    defaultValues: Schemas.WebhookEndpoints.CreateDefaults,
+    defaultValues: {
+      ...Schemas.WebhookEndpoints.CreateDefaults,
+      signatureAlgorithm: defaultAlgorithm,
+    },
   })
   const createWebhookEndpoint = useCreateWebhookEndpoint()
   const navigateToResource = useResourceNavigate()

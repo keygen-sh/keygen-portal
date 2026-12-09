@@ -19,7 +19,12 @@ import * as keygen from "@/keygen"
 import * as Schemas from "@/schemas"
 
 import { APIError } from "@/types/api"
-import { AuthErrorCode } from "@/types/auth"
+import {
+  OtpMethod,
+  AuthErrorCode,
+  OtpMethodToggleLabels,
+  OtpMethodInvalidMessages,
+} from "@/types/auth"
 
 import { useSession } from "@/hooks/use-session"
 import { useGetCurrentUser } from "@/queries/users"
@@ -96,6 +101,7 @@ function ReauthenticateForm({
   const method = useGetReauthenticationMethod(email)
 
   const [otpRequired, setOtpRequired] = useState(false)
+  const [otpMethod, setOtpMethod] = useState<OtpMethod>(OtpMethod.Totp)
   const [redirecting, setRedirecting] = useState(false)
 
   const form = useForm<Schemas.Auth.ReauthenticateValues>({
@@ -103,6 +109,13 @@ function ReauthenticateForm({
     mode: "onChange",
     defaultValues: { password: "", otp: "" },
   })
+
+  function toggleOtpMethod() {
+    form.resetField("otp")
+    setOtpMethod(
+      otpMethod === OtpMethod.Totp ? OtpMethod.BackupCode : OtpMethod.Totp,
+    )
+  }
 
   async function onSubmit({
     password,
@@ -130,7 +143,10 @@ function ReauthenticateForm({
             if (otpRequired) {
               form.setError("otp", {
                 type: "manual",
-                message: "Enter the 6-digit code.",
+                message:
+                  otpMethod === OtpMethod.BackupCode
+                    ? "Enter a backup code."
+                    : "Enter the 6-digit code.",
               })
             }
             setOtpRequired(true)
@@ -138,9 +154,11 @@ function ReauthenticateForm({
           case AuthErrorCode.OtpInvalid:
             form.setError("otp", {
               type: "manual",
-              message: "The code you entered is incorrect. Please try again.",
+              message: OtpMethodInvalidMessages[otpMethod],
             })
-            form.setValue("otp", "")
+            if (otpMethod === OtpMethod.Totp) {
+              form.setValue("otp", "")
+            }
             break
           default:
             throw new Error(errors[0]?.detail)
@@ -224,7 +242,7 @@ function ReauthenticateForm({
             <Skeleton className="h-8 w-full" />
           </div>
         ) : (
-          <div className="flex h-50 flex-col gap-2 p-4">
+          <div className="flex min-h-50 flex-col gap-2 p-4">
             {method.isError || ssoUnavailable ? (
               <Notice variant="destructive">
                 <p>
@@ -246,15 +264,31 @@ function ReauthenticateForm({
                 {otpRequired && (
                   <div className="flex flex-col gap-2">
                     <p className="text-sm text-content-muted">
-                      Check your 2FA app and enter the code to sign in.
+                      {otpMethod === OtpMethod.BackupCode
+                        ? "Enter one of your saved backup codes to sign in."
+                        : "Check your 2FA app and enter the code to sign in."}
                     </p>
                     <Auth.Form.Fields
-                      include={["otp"]}
+                      include={[
+                        otpMethod === OtpMethod.BackupCode
+                          ? "backupCode"
+                          : "otp",
+                      ]}
                       onOtpComplete={(value) => {
                         form.setValue("otp", value, { shouldValidate: true })
                         void form.handleSubmit(onSubmit)()
                       }}
                     />
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="link"
+                      className="w-fit"
+                      disabled={pending}
+                      onClick={toggleOtpMethod}
+                    >
+                      {OtpMethodToggleLabels[otpMethod]}
+                    </Button>
                   </div>
                 )}
               </>

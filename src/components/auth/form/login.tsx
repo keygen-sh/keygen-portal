@@ -11,7 +11,13 @@ import * as keygen from "@/keygen"
 
 import * as Schemas from "@/schemas"
 
-import { AuthErrorCode, type AuthData } from "@/types/auth"
+import {
+  AuthErrorCode,
+  OtpMethod,
+  OtpMethodInvalidMessages,
+  OtpMethodToggleLabels,
+  type AuthData,
+} from "@/types/auth"
 
 import { useSlide } from "@/hooks/use-slide"
 import { useMobile } from "@/hooks/use-mobile"
@@ -569,11 +575,22 @@ function VerifyStep({
   onBack: () => void
 }) {
   const { env } = useSearch({ from: "/$accountId/auth/login" })
+  const [otpMethod, setOtpMethod] = useState<OtpMethod>(OtpMethod.Totp)
 
   const form = useForm<Schemas.Auth.VerifyValues>({
-    resolver: zodResolver(Schemas.Auth.VerifySchema),
+    resolver:
+      otpMethod === OtpMethod.BackupCode
+        ? zodResolver(Schemas.Auth.BackupCodeSchema)
+        : zodResolver(Schemas.Auth.VerifySchema),
     defaultValues: { otp: "" },
   })
+
+  function toggleOtpMethod() {
+    form.reset()
+    setOtpMethod(
+      otpMethod === OtpMethod.Totp ? OtpMethod.BackupCode : OtpMethod.Totp,
+    )
+  }
 
   async function onSubmit({ otp }: Schemas.Auth.VerifyValues) {
     try {
@@ -591,9 +608,11 @@ function VerifyStep({
           case AuthErrorCode.OtpInvalid:
             form.setError("otp", {
               type: "manual",
-              message: "The code you entered is incorrect. Please try again.",
+              message: OtpMethodInvalidMessages[otpMethod],
             })
-            form.setValue("otp", "")
+            if (otpMethod === OtpMethod.Totp) {
+              form.setValue("otp", "")
+            }
             break
           case AuthErrorCode.PasswordInvalid:
             toast({
@@ -636,24 +655,57 @@ function VerifyStep({
           >
             <BackButton label="Return to Login" onClick={onBack} />
             <Forms.Section.Header variant="auth">
-              Enter your authentication code
+              {otpMethod === OtpMethod.BackupCode
+                ? "Enter a backup code"
+                : "Enter your authentication code"}
             </Forms.Section.Header>
             <p className="text-sm text-content-muted">
-              Check your 2FA app and enter the code to log in.
+              {otpMethod === OtpMethod.BackupCode
+                ? "Enter one of the backup codes you saved when you enabled 2FA."
+                : "Check your 2FA app and enter the code to log in."}
             </p>
 
-            {isSubmitting ? (
-              <div className="flex h-15 items-center justify-center">
-                <Loading.Dots />
-              </div>
-            ) : (
-              <Auth.Form.Fields
-                include={["otp"]}
-                onOtpComplete={(value) => {
-                  form.setValue("otp", value, { shouldValidate: true })
-                  void form.handleSubmit(onSubmit)()
-                }}
-              />
+            <div className="space-y-2">
+              {otpMethod === OtpMethod.Totp && isSubmitting ? (
+                <div className="flex h-15 items-center justify-center">
+                  <Loading.Dots />
+                </div>
+              ) : (
+                <Auth.Form.Fields
+                  include={[
+                    otpMethod === OtpMethod.BackupCode ? "backupCode" : "otp",
+                  ]}
+                  onOtpComplete={(value) => {
+                    form.setValue("otp", value, { shouldValidate: true })
+                    void form.handleSubmit(onSubmit)()
+                  }}
+                />
+              )}
+              <Button
+                type="button"
+                variant="link"
+                size="link"
+                className="w-fit"
+                disabled={isSubmitting}
+                onClick={toggleOtpMethod}
+              >
+                {OtpMethodToggleLabels[otpMethod]}
+              </Button>
+            </div>
+
+            {otpMethod === OtpMethod.BackupCode && (
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <Loading.Dots className="bg-background" />
+                ) : (
+                  "Sign in"
+                )}
+              </Button>
             )}
           </form>
         </section>

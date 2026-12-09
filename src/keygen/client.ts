@@ -19,6 +19,7 @@ export class Client {
   private user?: string | null
   private account?: string | null
   private tokenId?: string | null
+  private sessionId?: string | null
 
   constructor(token?: string | null, activeEnvironment?: string | null) {
     this.rootToken = token ?? null
@@ -53,6 +54,10 @@ export class Client {
     this.tokenId = id
   }
 
+  public setSessionId(id: string | null) {
+    this.sessionId = id
+  }
+
   public get currentUser(): string | null | undefined {
     return this.user
   }
@@ -65,6 +70,10 @@ export class Client {
     return this.tokenId
   }
 
+  public get currentSessionId(): string | null | undefined {
+    return this.sessionId
+  }
+
   public get currentRootEnvironment(): string | null {
     return this.rootEnvironment ?? null
   }
@@ -73,12 +82,16 @@ export class Client {
     return this.activeEnvironmentToken ?? this.rootToken
   }
 
+  private isRootContext(root?: boolean): boolean {
+    return !!root || this.rootEnvironment != null
+  }
+
   private credentials(options: {
     root?: boolean
     environment?: string | null
     environmentToken?: string | null
   }): { environment?: string | null; token?: string | null } {
-    if (options.root || this.rootEnvironment != null) {
+    if (this.isRootContext(options.root)) {
       return { environment: this.rootEnvironment, token: this.rootToken }
     }
 
@@ -126,7 +139,6 @@ export class Client {
 
     const { root, prefix, environment, environmentToken, ...fetchOptions } =
       options
-    void root
     void environment
     void environmentToken
 
@@ -139,6 +151,11 @@ export class Client {
         ...(config.isSessionAuthenticated ? { credentials: "include" } : {}),
       },
     )
+
+    const sessionId = response.headers.get("Keygen-Session")
+    if (sessionId && this.isRootContext(root)) {
+      this.sessionId = sessionId
+    }
 
     const data = (await response.json().catch(() => ({}))) as APIResponse<T>
 

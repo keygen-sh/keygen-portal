@@ -17,7 +17,7 @@ import { truncateId } from "@/lib/truncate"
 import { accountSlugFromEmail } from "@/lib/auth"
 import { getRecentAccounts } from "@/lib/accounts"
 
-import { AuthFormFieldDescriptions } from "@/types/auth"
+import { AuthFormFieldDescriptions, OtpMethod } from "@/types/auth"
 
 import * as Forms from "@/components/forms"
 import OtpInput from "@/components/otp-input"
@@ -76,6 +76,8 @@ export default function AuthFormFields({
             return <RememberField key="remember" />
           case "otp":
             return <OtpField key="otp" onComplete={onOtpComplete} />
+          case "backupCode":
+            return <OtpField key="backupCode" method={OtpMethod.BackupCode} />
           case "environment":
             return (
               <EnvironmentField
@@ -314,7 +316,13 @@ function RememberField() {
   )
 }
 
-function OtpField({ onComplete }: { onComplete?: (value: string) => void }) {
+function OtpField({
+  method = OtpMethod.Totp,
+  onComplete,
+}: {
+  method?: OtpMethod
+  onComplete?: (value: string) => void
+}) {
   const form = useFormContext<{ otp: string }>()
 
   return (
@@ -324,17 +332,35 @@ function OtpField({ onComplete }: { onComplete?: (value: string) => void }) {
       render={({ field, fieldState }) => (
         <FormItem>
           <FormControl>
-            <OtpInput
-              value={field.value}
-              onChange={(value) => {
-                field.onChange(value)
-                form.clearErrors("otp")
-              }}
-              onComplete={onComplete}
-              error={Boolean(fieldState.error)}
-              autoFocus
-              size="lg"
-            />
+            {method === OtpMethod.BackupCode ? (
+              <Input
+                {...field}
+                onChange={(event) => {
+                  field.onChange(event)
+                  form.clearErrors("otp")
+                }}
+                variant={fieldState.error ? "destructive" : "default"}
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoFocus
+                placeholder="Enter backup code..."
+                className="font-mono"
+              />
+            ) : (
+              <OtpInput
+                value={field.value}
+                onChange={(value) => {
+                  field.onChange(value)
+                  form.clearErrors("otp")
+                }}
+                onComplete={onComplete}
+                error={Boolean(fieldState.error)}
+                autoFocus
+                size="lg"
+              />
+            )}
           </FormControl>
           <FormMessage />
         </FormItem>

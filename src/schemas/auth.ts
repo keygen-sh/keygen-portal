@@ -2,6 +2,8 @@ import { z } from "zod"
 
 import { dasherize } from "@/lib/utils"
 
+const BACKUP_CODE_LENGTH = 16
+
 export const LoginSchema = z.object({
   email: z.string().email("Please enter a valid email."),
 })
@@ -34,6 +36,18 @@ export const VerifySchema = z.object({
   otp: z.string().length(6, "Enter the 6-digit code."),
 })
 export type VerifyValues = z.output<typeof VerifySchema>
+
+export const BackupCodeSchema = z.object({
+  otp: z
+    .string()
+    .refine(
+      (value) =>
+        value.toLowerCase().replace(/[^a-z0-9]/g, "").length ===
+        BACKUP_CODE_LENGTH,
+      "Enter a valid backup code.",
+    ),
+})
+export type BackupCodeValues = z.output<typeof BackupCodeSchema>
 
 export const EnvironmentSchema = z.object({
   environment: z.string().trim(),
@@ -81,4 +95,5 @@ export type FieldNames =
   | "slug"
   | "newSlug"
   | "otp"
+  | "backupCode"
   | "environment"

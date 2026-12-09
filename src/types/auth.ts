@@ -21,6 +21,22 @@ export enum AuthErrorCode {
   EnvironmentNotSupported = "ENVIRONMENT_NOT_SUPPORTED",
 }
 
+export enum OtpMethod {
+  Totp = "totp",
+  BackupCode = "backup-code",
+}
+
+export const OtpMethodToggleLabels: Readonly<Record<OtpMethod, string>> = {
+  [OtpMethod.Totp]: "Need to use a backup code?",
+  [OtpMethod.BackupCode]: "Use your authenticator app instead",
+}
+
+export const OtpMethodInvalidMessages: Readonly<Record<OtpMethod, string>> = {
+  [OtpMethod.Totp]: "The code you entered is incorrect. Please try again.",
+  [OtpMethod.BackupCode]:
+    "The backup code you entered is incorrect or has already been used.",
+}
+
 export interface AuthAttributes {
   token: string
   kind: string
@@ -83,6 +99,8 @@ export const AuthFormFieldDescriptions: Readonly<Record<FieldNames, string>> = {
     "A unique identifier for your account, used in URLs and API requests.",
   remember: "Keep your session active on this device.",
   otp: "The 6-digit code from your two-factor authentication app.",
+  backupCode:
+    "A single-use backup code you saved when you enabled two-factor authentication.",
   environment:
     'This can either be your environment\'s "code" or its unique ID.',
 } as const

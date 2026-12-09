@@ -91,6 +91,7 @@ export default function GuardModal({
           acknowledgment &&
             !effectiveIsAcknowledged &&
             "[&>button:last-child]:hidden",
+          className,
         )}
       >
         <DialogHeader

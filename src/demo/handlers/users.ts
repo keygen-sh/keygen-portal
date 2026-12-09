@@ -74,6 +74,8 @@ const MIN_PASSWORD_LENGTH = 6
 const ACTIVITY_WINDOW = 90 * DAY
 const RESET_TOKEN_TTL = 24 * HOUR
 const OTP_PATTERN = /^\d{6}$/
+const BACKUP_CODE_COUNT = 10
+const BACKUP_CODE_LENGTH = 16
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 const SECRET_ATTRIBUTES = [
@@ -222,10 +224,45 @@ function factorsForUser(userId: string): MockRow[] {
   return secondFactors().where((factor) => factor.refs.user?.id === userId)
 }
 
-export function hasEnabledSecondFactor(user: MockRow): boolean {
-  return factorsForUser(user.id).some(
+export function enabledSecondFactor(user: MockRow): MockRow | undefined {
+  return factorsForUser(user.id).find(
     (factor) => factor.attributes.enabled === true,
   )
+}
+
+function generateBackupCodes(): string[] {
+  return Array.from({ length: BACKUP_CODE_COUNT }, () =>
+    randomBase32(BACKUP_CODE_LENGTH).toLowerCase(),
+  )
+}
+
+function normalizeBackupCode(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "")
+}
+
+function formatBackupCode(code: string): string {
+  return code.replace(/(.{4})(?=.)/g, "$1-")
+}
+
+export function verifySecondFactor(factor: MockRow, otp: unknown): boolean {
+  if (typeof otp !== "string") return false
+  if (OTP_PATTERN.test(otp)) return true
+  if (factor.attributes.enabled !== true) return false
+
+  const code = normalizeBackupCode(otp)
+  const backupCodes = isStringList(factor.attributes.backupCodes)
+    ? factor.attributes.backupCodes
+    : []
+  if (code.length !== BACKUP_CODE_LENGTH || !backupCodes.includes(code)) {
+    return false
+  }
+
+  secondFactors().patch(factor.id, {
+    attributes: {
+      backupCodes: backupCodes.filter((candidate) => candidate !== code),
+    },
+  })
+  return true
 }
 
 export function serializeMockUser(
@@ -269,6 +306,7 @@ export function serializeMockUser(
 export function serializeMockSecondFactor(
   ctx: MockContext,
   row: MockRow,
+  backupCodes?: string[],
 ): MockResource {
   const enabled = row.attributes.enabled === true
   const userId = row.refs.user?.id ?? ""
@@ -279,6 +317,7 @@ export function serializeMockSecondFactor(
     {
       uri: enabled ? null : stringOrNull(row.attributes.uri),
       secret: enabled ? null : stringOrNull(row.attributes.secret),
+      ...(backupCodes ? { backupCodes } : {}),
       enabled,
       created: row.created,
       updated: row.updated,
@@ -601,9 +640,8 @@ function requireMetaString(meta: Record<string, unknown>, key: string): string {
   return value
 }
 
-function requireOtp(meta: Record<string, unknown>): void {
-  const otp = meta.otp
-  if (typeof otp !== "string" || !OTP_PATTERN.test(otp)) {
+function requireOtp(factor: MockRow, meta: Record<string, unknown>): void {
+  if (!verifySecondFactor(factor, meta.otp)) {
     fail(metaError("otp", "second factor must be valid", "OTP_INVALID", 401))
   }
 }
@@ -1005,8 +1043,9 @@ mockRoute("POST", `${MOCK_ACCOUNT}/users/:userId/second-factors`, (ctx) => {
   ctx.resource = { type: TYPE, id: user.id }
 
   const meta = bodyMeta(ctx)
-  if (hasEnabledSecondFactor(user)) {
-    requireOtp(meta)
+  const enabledFactor = enabledSecondFactor(user)
+  if (enabledFactor) {
+    requireOtp(enabledFactor, meta)
   } else {
     const password = stringOrNull(user.attributes.password)
     if (password == null || meta.password !== password) {
@@ -1056,9 +1095,17 @@ mockRoute(
     if (typeof enabled !== "boolean") {
       fail(typeMismatch("/data/attributes/enabled", enabled, "boolean"))
     }
-    requireOtp(bodyMeta(ctx))
+    requireOtp(factor, bodyMeta(ctx))
 
-    secondFactors().patch(factor.id, { attributes: { enabled } })
+    const wasEnabled = factor.attributes.enabled === true
+    const backupCodes = enabled && !wasEnabled ? generateBackupCodes() : null
+
+    secondFactors().patch(factor.id, {
+      attributes:
+        enabled === wasEnabled
+          ? { enabled }
+          : { enabled, backupCodes: backupCodes ?? [] },
+    })
     emitMockEvent(
       ctx,
       enabled ? "second-factor.enabled" : "second-factor.disabled",
@@ -1069,7 +1116,13 @@ mockRoute(
 
     return {
       status: 200,
-      body: { data: serializeMockSecondFactor(ctx, factor) },
+      body: {
+        data: serializeMockSecondFactor(
+          ctx,
+          factor,
+          backupCodes?.map(formatBackupCode),
+        ),
+      },
     }
   },
 )
@@ -1082,7 +1135,8 @@ mockRoute(
     const factor = findFactor(ctx, user, ctx.params.id)
     ctx.resource = { type: FACTOR_TYPE, id: factor.id }
 
-    if (hasEnabledSecondFactor(user)) requireOtp(bodyMeta(ctx))
+    const enabledFactor = enabledSecondFactor(user)
+    if (enabledFactor) requireOtp(enabledFactor, bodyMeta(ctx))
 
     emitMockEvent(ctx, "second-factor.deleted", { resource: factor })
     secondFactors().delete(factor.id)

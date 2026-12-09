@@ -22,6 +22,7 @@ import { seedMockWebhookEndpoints } from "./webhook-endpoints"
 import { seedMockWebhookEvents } from "./webhook-events"
 import { seedMockEventLogs } from "./event-logs"
 import { seedMockRequestLogs } from "./request-logs"
+import { seedMockMeters } from "./meters"
 
 export type { SeedProfile } from "./context"
 
@@ -45,6 +46,7 @@ const SEEDERS = [
   seedMockWebhookEvents,
   seedMockEventLogs,
   seedMockRequestLogs,
+  seedMockMeters,
 ] as const
 
 function fill(target: MockStore, profile: SeedProfile, now: number): void {

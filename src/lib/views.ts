@@ -77,6 +77,12 @@ export const VIEWS: View[] = [
         requires: ["entitlement.read"],
       },
       {
+        to: "/$accountId/app/meters",
+        label: "Meters",
+        params: { accountId: keygen.config.id },
+        requires: ["meter.read"],
+      },
+      {
         to: "/$accountId/app/groups",
         label: "Groups",
         params: { accountId: keygen.config.id },

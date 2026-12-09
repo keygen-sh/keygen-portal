@@ -3,6 +3,7 @@ export { default as Learn } from "./learn"
 export { default as Products } from "./products"
 export { default as Policies } from "./policies"
 export { default as Entitlements } from "./entitlements"
+export { default as Meters } from "./meters"
 export { default as Licenses } from "./licenses"
 export { default as Machines } from "./machines"
 export { default as Users } from "./users"
@@ -31,6 +32,9 @@ export { Policy }
 
 import * as Entitlement from "./entitlement"
 export { Entitlement }
+
+import * as Meter from "./meter"
+export { Meter }
 
 import * as License from "./license"
 export { License }

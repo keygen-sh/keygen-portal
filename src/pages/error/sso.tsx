@@ -41,12 +41,7 @@ export default function SSOError() {
         </div>
         <div className="flex w-full justify-end border-t border-accent p-4">
           <Button asChild size="lg" className="w-full md:w-48">
-            <Link
-              to="/$accountId/auth/login"
-              params={{ accountId: keygen.config.id }}
-            >
-              Back to login
-            </Link>
+            <Link to="/auth">Back to login</Link>
           </Button>
         </div>
       </div>

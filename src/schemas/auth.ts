@@ -56,7 +56,13 @@ export type EnvironmentValues = z.output<typeof EnvironmentSchema>
 
 export const RegisterSchema = z.object({
   email: z.string().email("Please enter a valid email."),
-  password: z.string().min(8, "Password must be at least 8 characters."),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .refine(
+      (value) => value.trim().length > 0,
+      "Password cannot be only whitespace.",
+    ),
   slug: z
     .string()
     .trim()

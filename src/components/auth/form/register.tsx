@@ -6,12 +6,14 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 
 import { cn } from "@/lib/utils"
+import { toast } from "@/lib/toast"
 import { handleFormError } from "@/lib/form-errors"
 import { TERMS_URL, PRIVACY_URL } from "@/lib/url"
 
 import * as Schemas from "@/schemas"
 
 import { APIError } from "@/types/api"
+import { type Account } from "@/types/accounts"
 import { useCreateAccount } from "@/queries/accounts"
 
 import { useSession } from "@/hooks/use-session"
@@ -44,9 +46,30 @@ export default function RegisterForm() {
   const [showSlug, setShowSlug] = useState(false)
 
   async function onSubmit(values: Schemas.Auth.RegisterValues) {
-    try {
-      const account = await createAccount.mutateAsync(values)
+    let account: Account
 
+    try {
+      account = await createAccount.mutateAsync(values)
+    } catch (error) {
+      console.error(error)
+
+      const apiError = error instanceof APIError ? error : undefined
+      const isSlugError = apiError?.source?.pointer === "/data/attributes/slug"
+
+      if (isSlugError && !showSlug) {
+        setShowSlug(true)
+      }
+
+      await handleFormError({
+        form,
+        toastMessage: "We couldn't create your account",
+        apiError,
+      })
+
+      return
+    }
+
+    try {
       const { data, errors } = await keygen.authenticate({
         email: values.email,
         password: values.password,
@@ -78,17 +101,16 @@ export default function RegisterForm() {
 
       console.error(error)
 
-      const apiError = error instanceof APIError ? error : undefined
-      const isSlugError = apiError?.source?.pointer === "/data/attributes/slug"
+      toast({
+        message: "Account created",
+        description: "Please log in to continue.",
+        variant: "success",
+      })
 
-      if (isSlugError && !showSlug) {
-        setShowSlug(true)
-      }
-
-      await handleFormError({
-        form,
-        toastMessage: "We couldn't create your account",
-        apiError,
+      void navigate({
+        to: "/$accountId/auth/login",
+        params: { accountId: account.attributes.slug },
+        search: { email: values.email },
       })
     }
   }

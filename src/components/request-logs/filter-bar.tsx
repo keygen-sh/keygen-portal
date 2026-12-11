@@ -57,6 +57,7 @@ const RESOURCE_TYPES: PolymorphicResourceType[] = [
   resourceType("component"),
   resourceType("environment"),
   resourceType("key"),
+  resourceType("meter"),
   resourceType("process"),
   resourceType("second-factor"),
   resourceType("token"),

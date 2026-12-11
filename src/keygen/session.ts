@@ -78,7 +78,7 @@ async function attemptRestoreSession(): Promise<RestoredSession> {
     const t = me.included?.find((r) => r.type === "tokens")
     const accountId = me.data.relationships?.account?.data?.id ?? null
 
-    client.setTokenId(t?.id ?? tokenId ?? null)
+    client.setTokenId(t?.id ?? null)
     client.setUser(me.data.id)
     client.setAccount(accountId)
 

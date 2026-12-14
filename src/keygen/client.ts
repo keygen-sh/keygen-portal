@@ -165,7 +165,8 @@ export class Client {
         code === "SESSION_INVALID" ||
         code === "SESSION_EXPIRED" ||
         code === "TOKEN_INVALID" ||
-        code === "TOKEN_EXPIRED"
+        code === "TOKEN_EXPIRED" ||
+        (code === "TOKEN_MISSING" && this.user != null)
       ) {
         window.dispatchEvent(new CustomEvent("keygen:session-expired"))
       }

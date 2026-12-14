@@ -206,6 +206,12 @@ function EmailStep({
             message: "Invalid email. Please try again.",
           })
           break
+        case AuthErrorCode.PasswordNotSupported:
+          form.setError("email", {
+            type: "manual",
+            message: "Password sign in is unavailable for this user.",
+          })
+          break
         case AuthErrorCode.EnvironmentInvalid:
           toast({
             message: "Environment not found.",

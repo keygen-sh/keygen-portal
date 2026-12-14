@@ -4,6 +4,7 @@ import type { FieldNames } from "@/schemas/auth"
 export enum AuthErrorCode {
   PasswordRequired = "PASSWORD_REQUIRED",
   PasswordInvalid = "PASSWORD_INVALID",
+  PasswordNotSupported = "PASSWORD_NOT_SUPPORTED",
   EmailInvalid = "EMAIL_INVALID",
   OtpRequired = "OTP_REQUIRED",
   OtpInvalid = "OTP_INVALID",

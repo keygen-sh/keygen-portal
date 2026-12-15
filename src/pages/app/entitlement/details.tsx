@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useParams, notFound } from "@tanstack/react-router"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
@@ -40,9 +41,12 @@ import {
 import { EntitlementAttributeDescriptions } from "@/types/entitlements"
 
 import { useMobile } from "@/hooks/use-mobile"
+import { useEdition } from "@/hooks/use-edition"
+import { usePermissions } from "@/hooks/use-permissions"
 import { useSidebarTab } from "@/hooks/use-sidebar-tab"
 import { useBackNavigate } from "@/hooks/use-back-navigate"
 import { useBreadcrumbBackNavigate } from "@/hooks/use-breadcrumb-back-navigate"
+import { useListMeters } from "@/queries/meters"
 import { useGetEntitlement, useRemoveEntitlement } from "@/queries/entitlements"
 
 import { toast } from "@/lib/toast"
@@ -72,6 +76,18 @@ export default function EntitlementDetails() {
     isFetching: entitlementFetching,
     isError: entitlementError,
   } = useGetEntitlement(id)
+
+  const { isEE } = useEdition()
+  const { can } = usePermissions()
+  const {
+    data: meters,
+    isLoading: metersLoading,
+    isFetching: metersFetching,
+    isError: metersError,
+  } = useListMeters(
+    { filters: { entitlement: entitlement?.id } },
+    { enabled: isEE && can("meter.read") && !!entitlement },
+  )
 
   const deleteEntitlement = useRemoveEntitlement(id)
 
@@ -244,6 +260,27 @@ export default function EntitlementDetails() {
                         />
                       }
                     />
+                    {isEE && (
+                      <Can permission="meter.read">
+                        <Attribute.Field
+                          variant="text"
+                          label="Meter"
+                          value={
+                            metersError ? (
+                              <Badge variant="destructive">ERROR</Badge>
+                            ) : metersLoading || metersFetching ? (
+                              <Skeleton className="h-5 w-32 rounded-sm" />
+                            ) : meters.length > 0 ? (
+                              <ResourceLink
+                                linkage={{ type: "meters", id: meters[0].id }}
+                              />
+                            ) : (
+                              <span className="text-content-subdued">None</span>
+                            )
+                          }
+                        />
+                      </Can>
+                    )}
                   </div>
                 </CollapsibleCard>
 

@@ -5,6 +5,7 @@ import { useEnvironment } from "@/hooks/use-environment"
 import * as Schemas from "@/schemas"
 
 import { APIError } from "@/types/api"
+import { Consumption } from "@/types/consumptions"
 import { Encoding, TtlMode, DEFAULT_SIGNING_ALGORITHM } from "@/types/files"
 import {
   License,
@@ -250,6 +251,9 @@ export function useChangeLicensePolicy() {
           "entitlements",
           { environment: code },
         ],
+      })
+      await queryClient.invalidateQueries({
+        queryKey: ["licenses", updated.id, "meters", { environment: code }],
       })
     },
   })
@@ -524,6 +528,9 @@ export function useAttachLicenseEntitlements() {
         ],
       })
       await queryClient.invalidateQueries({
+        queryKey: ["licenses", licenseId, "meters", { environment: code }],
+      })
+      await queryClient.invalidateQueries({
         queryKey: ["licenses", licenseId, { environment: code }],
       })
     },
@@ -552,7 +559,130 @@ export function useDetachLicenseEntitlements() {
         ],
       })
       await queryClient.invalidateQueries({
+        queryKey: ["licenses", licenseId, "meters", { environment: code }],
+      })
+      await queryClient.invalidateQueries({
         queryKey: ["licenses", licenseId, { environment: code }],
+      })
+    },
+  })
+}
+
+export function useListLicenseMeters(
+  licenseId: string,
+  params?: {
+    limit?: number
+    cursor?: string | null
+    pageSize?: number
+  },
+  options?: { enabled?: boolean },
+) {
+  const { code } = useEnvironment()
+
+  const query = useQuery({
+    queryKey: [
+      "licenses",
+      licenseId,
+      "meters",
+      { environment: code, ...params },
+    ],
+    queryFn: async () => {
+      const response = await keygen.licenses.listMeters({
+        licenseId,
+        limit: params?.limit,
+        pageCursor: params?.cursor,
+        pageSize: params?.pageSize,
+      })
+
+      if (response.errors) {
+        throw new APIError(response.errors[0])
+      }
+
+      return response
+    },
+    enabled: !!licenseId && (options?.enabled ?? true),
+  })
+
+  return {
+    ...query,
+    data: query.data?.data ?? [],
+    links: query.data?.links,
+  }
+}
+
+export function useListLicenseConsumptions(
+  licenseId: string,
+  params?: {
+    cursor?: string | null
+    pageSize?: number
+  },
+  options?: { enabled?: boolean },
+) {
+  const { code } = useEnvironment()
+
+  const query = useQuery({
+    queryKey: [
+      "licenses",
+      licenseId,
+      "consumptions",
+      { environment: code, ...params },
+    ],
+    queryFn: async () => {
+      const response = await keygen.licenses.listConsumptions({
+        licenseId,
+        pageCursor: params?.cursor,
+        pageSize: params?.pageSize,
+      })
+
+      if (response.errors) {
+        throw new APIError(response.errors[0])
+      }
+
+      return response
+    },
+    enabled: !!licenseId && (options?.enabled ?? true),
+  })
+
+  return {
+    ...query,
+    data: query.data?.data ?? [],
+    links: query.data?.links,
+  }
+}
+
+export function useCreateLicenseConsumptions(licenseId: string) {
+  const queryClient = useQueryClient()
+  const { code } = useEnvironment()
+
+  return useMutation<
+    Consumption[],
+    APIError,
+    Schemas.Consumptions.CreateValues[]
+  >({
+    mutationFn: async (values) => {
+      const response = await keygen.licenses.createConsumptions({
+        licenseId,
+        values,
+      })
+
+      if (response.errors) {
+        throw new APIError(response.errors[0])
+      }
+
+      return response.data
+    },
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["licenses", licenseId, "meters", { environment: code }],
+      })
+      await queryClient.invalidateQueries({
+        queryKey: [
+          "licenses",
+          licenseId,
+          "consumptions",
+          { environment: code },
+        ],
       })
     },
   })

@@ -143,6 +143,9 @@ export function useRemoveEntitlement(entitlementId: string) {
       await queryClient.invalidateQueries({
         queryKey: ["entitlements", { environment: code }],
       })
+      await queryClient.invalidateQueries({
+        queryKey: ["meters", { environment: code }],
+      })
       queryClient.removeQueries({
         queryKey: ["entitlements", entitlementId, { environment: code }],
       })

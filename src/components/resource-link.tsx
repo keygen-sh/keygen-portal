@@ -12,6 +12,7 @@ import { type Linkage } from "@/types/api"
 import { useGetArch } from "@/queries/arches"
 import { useGetUser } from "@/queries/users"
 import { useGetGroup } from "@/queries/groups"
+import { useGetMeter } from "@/queries/meters"
 import { useGetEngine } from "@/queries/engines"
 import { useGetPolicy } from "@/queries/policies"
 import { useGetAccount } from "@/queries/accounts"
@@ -38,6 +39,7 @@ import GoToButton from "@/components/go-to-button"
 const NAVIGABLE_TYPES = new Set([
   "products",
   "entitlements",
+  "meters",
   "groups",
   "policies",
   "licenses",
@@ -154,6 +156,7 @@ const RESOURCE_LINKS: Record<
   environments: makeResourceLink(useGetEnvironment, (d) => d?.attributes.name),
   products: makeResourceLink(useGetProduct, (d) => d?.attributes.name),
   entitlements: makeResourceLink(useGetEntitlement, (d) => d?.attributes.name),
+  meters: makeResourceLink(useGetMeter, () => null),
   groups: makeResourceLink(useGetGroup, (d) => (d ? getGroupLabel(d) : null)),
   policies: makeResourceLink(useGetPolicy, (d) => d?.attributes.name),
   licenses: makeResourceLink(useGetLicense, (d) => d?.attributes.name),

@@ -14,10 +14,12 @@ export type FormStep<TFieldValues extends FieldValues> = {
 function extractFieldFromPointer(pointer: string | undefined): string | null {
   if (!pointer) return null
 
-  const attributesMatch = pointer.match(/\/data\/attributes\/(\w+)/)
+  const attributesMatch = pointer.match(/\/data(?:\/\d+)?\/attributes\/(\w+)/)
   if (attributesMatch) return attributesMatch[1]
 
-  const relationshipsMatch = pointer.match(/\/data\/relationships\/(\w+)/)
+  const relationshipsMatch = pointer.match(
+    /\/data(?:\/\d+)?\/relationships\/(\w+)/,
+  )
   if (relationshipsMatch) {
     return `${relationshipsMatch[1]}Id`
   }

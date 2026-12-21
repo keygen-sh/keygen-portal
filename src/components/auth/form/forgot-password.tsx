@@ -94,6 +94,11 @@ function ConfirmStep({
         return
       }
 
+      if (error instanceof APIError && error.code === "NOT_FOUND") {
+        toast({ message: "Account not found.", variant: "error" })
+        return
+      }
+
       console.error(error)
       toast({
         message: "Service is unavailable. Please try again later.",

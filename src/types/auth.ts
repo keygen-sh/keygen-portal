@@ -20,6 +20,7 @@ export enum AuthErrorCode {
   SsoSessionInvalid = "SSO_SESSION_INVALID",
   EnvironmentInvalid = "ENVIRONMENT_INVALID",
   EnvironmentNotSupported = "ENVIRONMENT_NOT_SUPPORTED",
+  NotFound = "NOT_FOUND",
 }
 
 export enum OtpMethod {

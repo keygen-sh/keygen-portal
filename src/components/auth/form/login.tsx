@@ -212,6 +212,12 @@ function EmailStep({
             message: "Password sign in is unavailable for this user.",
           })
           break
+        case AuthErrorCode.NotFound:
+          toast({
+            message: "Account not found.",
+            variant: "error",
+          })
+          break
         case AuthErrorCode.EnvironmentInvalid:
           toast({
             message: "Environment not found.",

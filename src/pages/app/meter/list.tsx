@@ -20,6 +20,7 @@ import { useListMeters } from "@/queries/meters"
 import { useResourceLink } from "@/hooks/use-resource-link"
 
 import { cn } from "@/lib/utils"
+import { isMetersEntitlementMissing } from "@/lib/meters"
 
 import * as Meters from "@/components/meters"
 import Can from "@/components/can"
@@ -141,6 +142,7 @@ export default function MetersList() {
     data: meters,
     links,
     isLoading: metersLoading,
+    error: metersError,
   } = useListMeters(
     {
       cursor,
@@ -148,6 +150,8 @@ export default function MetersList() {
     },
     { enabled: isEE },
   )
+
+  const metersLocked = !isEE || isMetersEntitlementMissing(metersError)
 
   const nextCursor = cursorFromLink(links?.next)
 
@@ -158,7 +162,7 @@ export default function MetersList() {
   return (
     <section className="flex h-screen flex-col">
       <PageHeader title="Meters">
-        {isEE && (
+        {!metersLocked && (
           <>
             <Can permission="meter.create">
               <Button
@@ -174,7 +178,7 @@ export default function MetersList() {
         )}
       </PageHeader>
 
-      {isEE ? (
+      {!metersLocked ? (
         <DataTable<Meter>
           data={meters}
           pagination={pagination}

@@ -89,6 +89,7 @@ import { toast } from "@/lib/toast"
 import { getUserLabel } from "@/lib/users"
 import { truncateId } from "@/lib/truncate"
 import { copyToClipboard } from "@/lib/clipboard"
+import { isMetersEntitlementMissing } from "@/lib/meters"
 import {
   getMachinesLimitDisplay,
   getUsersLimitDisplay,
@@ -104,10 +105,12 @@ import {
 } from "@/lib/licenses"
 
 import * as keygen from "@/keygen"
+import * as Meters from "@/components/meters"
 import * as Property from "@/components/property"
 import * as Licenses from "@/components/licenses"
 import * as Attribute from "@/components/attribute"
 import * as EventLogs from "@/components/event-logs"
+import * as Skeletons from "@/components/skeletons"
 import Can from "@/components/can"
 import Metadata from "@/components/metadata"
 import PageHeader from "@/components/page-header"
@@ -166,10 +169,11 @@ export default function LicenseDetails() {
     data: meters = [],
     isLoading: metersLoading,
     isFetching: metersFetching,
-    isError: metersError,
+    error: metersError,
   } = useListLicenseMeters(id, undefined, {
     enabled: isEE && can("meter.read"),
   })
+  const metersLocked = !isEE || isMetersEntitlementMissing(metersError)
 
   const {
     data: licenseUsers = [],
@@ -432,7 +436,7 @@ export default function LicenseDetails() {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                   </Can>
-                  {isEE && (
+                  {!metersLocked && (
                     <Can permission="consumption.create">
                       <DropdownMenuItem
                         onClick={(e) => {
@@ -537,7 +541,7 @@ export default function LicenseDetails() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                     </Can>
-                    {isEE && (
+                    {!metersLocked && (
                       <Can permission="consumption.create">
                         <DropdownMenuItem
                           onClick={(e) => {
@@ -807,7 +811,13 @@ export default function LicenseDetails() {
                   )}
                 </CollapsibleCard>
 
-                {isEE && (
+                {metersLocked ? (
+                  <CollapsibleCard title="Meters" contentClass="p-0">
+                    <Meters.Upgrade className="h-64">
+                      <Skeletons.LicenseMeters />
+                    </Meters.Upgrade>
+                  </CollapsibleCard>
+                ) : (
                   <Can permission="meter.read">
                     <CollapsibleCard
                       title="Meters"

@@ -51,6 +51,7 @@ import { useGetEntitlement, useRemoveEntitlement } from "@/queries/entitlements"
 
 import { toast } from "@/lib/toast"
 import { copyToClipboard } from "@/lib/clipboard"
+import { isMetersEntitlementMissing } from "@/lib/meters"
 
 import * as Property from "@/components/property"
 import * as EventLogs from "@/components/event-logs"
@@ -83,11 +84,12 @@ export default function EntitlementDetails() {
     data: meters,
     isLoading: metersLoading,
     isFetching: metersFetching,
-    isError: metersError,
+    error: metersError,
   } = useListMeters(
     { filters: { entitlement: entitlement?.id } },
     { enabled: isEE && can("meter.read") && !!entitlement },
   )
+  const metersLocked = !isEE || isMetersEntitlementMissing(metersError)
 
   const deleteEntitlement = useRemoveEntitlement(id)
 
@@ -260,7 +262,7 @@ export default function EntitlementDetails() {
                         />
                       }
                     />
-                    {isEE && (
+                    {!metersLocked && (
                       <Can permission="meter.read">
                         <Attribute.Field
                           variant="text"

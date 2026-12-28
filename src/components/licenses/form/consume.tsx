@@ -48,7 +48,7 @@ export default function ConsumeLicenseForm({
     data: meters,
     isLoading: metersLoading,
     isError: metersError,
-  } = useListLicenseMeters(id, undefined, { enabled: open })
+  } = useListLicenseMeters(id, { limit: 100 }, { enabled: open })
 
   const form = useForm<
     Schemas.Consumptions.CreateFormValues,

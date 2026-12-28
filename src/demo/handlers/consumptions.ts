@@ -93,6 +93,9 @@ function readAmount(value: unknown, index: number): number {
   if (typeof value !== "number" || !Number.isInteger(value)) {
     fail(typeMismatch(pointer, value, "integer"))
   }
+  if (value < 1 || value > MAX_AMOUNT) {
+    fail(badRequest("is invalid", { pointer }))
+  }
 
   return value
 }
@@ -107,7 +110,7 @@ function requestedConsumptions(ctx: MockContext): RequestedConsumption[] {
     )
   }
 
-  const requested = list.map((entry, index) => {
+  return list.map((entry, index) => {
     const attributes = isRecord(entry.attributes) ? entry.attributes : {}
     const relationships = isRecord(entry.relationships)
       ? entry.relationships
@@ -131,18 +134,6 @@ function requestedConsumptions(ctx: MockContext): RequestedConsumption[] {
 
     return { meterId: meter.id, amount: readAmount(attributes.amount, index) }
   })
-
-  requested.forEach(({ amount }, index) => {
-    if (amount < 1 || amount > MAX_AMOUNT) {
-      fail(
-        badRequest(`must be a number between 1 and ${MAX_AMOUNT}`, {
-          pointer: `/data/${index}/attributes/amount`,
-        }),
-      )
-    }
-  })
-
-  return requested
 }
 
 function enforcedLimit(meter: MockRow): number | null {

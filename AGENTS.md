@@ -77,6 +77,21 @@ Commit messages are one lowercase imperative line that starts with `add`,
 period. Make one commit per feature surface, not one per file or layer. The
 default branch is `master`.
 
+## Pull requests
+
+Keep a pull request's description short and easy to digest. A reviewer should
+get the change in under a minute, and the diff has the details.
+
+- **Titles** follow the commit message format.
+- **Open with a sentence or two** on what changes and why. Link what it
+  depends on first, e.g. `Closes #123.` or `Requires <API pull request>.`
+- **Add bullets only when there's more than one change.** One sentence each,
+  on behavior, not files, functions or commits. Five at most.
+- **End with "Worth knowing:"** only for what a reviewer would trip over, e.g. a
+  known limit, a merge order or something untested.
+- **Show UI changes** with screenshots at the bottom, below a `---`.
+- **Leave out** headings, test plans, checklists and lists of passing checks.
+
 ## Layout
 
 | Path | Holds |

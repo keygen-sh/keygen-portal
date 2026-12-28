@@ -673,17 +673,15 @@ export function useCreateLicenseConsumptions(licenseId: string) {
     },
 
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["licenses", licenseId, "meters", { environment: code }],
-      })
-      await queryClient.invalidateQueries({
-        queryKey: [
-          "licenses",
-          licenseId,
-          "consumptions",
-          { environment: code },
-        ],
-      })
+      const laggingQueryKeys = [
+        ["licenses", licenseId, "meters", { environment: code }],
+        ["licenses", licenseId, "consumptions", { environment: code }],
+      ]
+
+      for (const queryKey of laggingQueryKeys) {
+        await queryClient.invalidateQueries({ queryKey })
+        await queryClient.invalidateQueries({ queryKey, refetchType: "none" })
+      }
     },
   })
 }

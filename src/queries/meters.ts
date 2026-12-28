@@ -9,6 +9,7 @@ import { Meter, type MeterFilters } from "@/types/meters"
 
 import * as keygen from "@/keygen"
 import { diff } from "@/lib/utils"
+import { invalidateLicenseMeters } from "@/queries/utils"
 
 export type { MeterFilters }
 
@@ -90,6 +91,7 @@ export function useCreateMeter() {
       await queryClient.invalidateQueries({
         queryKey: ["meters", { environment: code }],
       })
+      await invalidateLicenseMeters(queryClient)
     },
   })
 }
@@ -133,6 +135,7 @@ export function useUpdateMeter(meterId: string) {
       await queryClient.invalidateQueries({
         queryKey: ["meters", { environment: code }],
       })
+      await invalidateLicenseMeters(queryClient)
     },
   })
 }
@@ -148,6 +151,7 @@ export function useRemoveMeter(meterId: string) {
       await queryClient.invalidateQueries({
         queryKey: ["meters", { environment: code }],
       })
+      await invalidateLicenseMeters(queryClient)
       queryClient.removeQueries({
         queryKey: ["meters", meterId, { environment: code }],
       })

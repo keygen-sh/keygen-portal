@@ -3,6 +3,7 @@ import { APIResponse, Resource, Relationship, Linkage } from "@/types/api"
 export enum ConsumptionErrorCode {
   MeterNotFound = "METER_NOT_FOUND",
   MeterLimitExceeded = "METER_LIMIT_EXCEEDED",
+  MeterContention = "METER_CONTENTION",
 }
 
 export type ConsumptionAttributes = {

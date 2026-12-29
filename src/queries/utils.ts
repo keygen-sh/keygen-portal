@@ -37,3 +37,12 @@ export function invalidateScopedQueries(
     refetchType: "none",
   })
 }
+
+export function invalidateLicenseMeters(
+  queryClient: QueryClient,
+): Promise<void> {
+  return queryClient.invalidateQueries({
+    predicate: ({ queryKey }) =>
+      queryKey[0] === "licenses" && queryKey[2] === "meters",
+  })
+}

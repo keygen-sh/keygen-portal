@@ -317,6 +317,8 @@ export function serializeMockPlan(
         row.attributes.requestLogRetentionDuration ?? null,
       eventLogRetentionDuration:
         row.attributes.eventLogRetentionDuration ?? null,
+      consumptionRetentionDuration:
+        row.attributes.consumptionRetentionDuration ?? null,
       maxReqs: row.attributes.maxReqs ?? null,
       maxAdmins: row.attributes.maxAdmins ?? null,
       maxUsers: row.attributes.maxUsers ?? null,

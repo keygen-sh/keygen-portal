@@ -81,6 +81,10 @@ export const EventTypes = [
   "machine.proofs.generated",
   "machine.updated",
 
+  "meter.created",
+  "meter.deleted",
+  "meter.updated",
+
   "package.created",
   "package.deleted",
   "package.updated",

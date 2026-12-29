@@ -74,10 +74,13 @@ import {
   useCheckInLicense,
   useResetUsageLicense,
   useListLicenseEntitlements,
+  useListLicenseMeters,
   useListLicenseUsers,
 } from "@/queries/licenses"
 
 import { useMobile } from "@/hooks/use-mobile"
+import { useEdition } from "@/hooks/use-edition"
+import { usePermissions } from "@/hooks/use-permissions"
 import { useSidebarTab } from "@/hooks/use-sidebar-tab"
 import { useBackNavigate } from "@/hooks/use-back-navigate"
 import { useBreadcrumbBackNavigate } from "@/hooks/use-breadcrumb-back-navigate"
@@ -86,6 +89,7 @@ import { toast } from "@/lib/toast"
 import { getUserLabel } from "@/lib/users"
 import { truncateId } from "@/lib/truncate"
 import { copyToClipboard } from "@/lib/clipboard"
+import { isMetersEntitlementMissing } from "@/lib/meters"
 import {
   getMachinesLimitDisplay,
   getUsersLimitDisplay,
@@ -101,10 +105,12 @@ import {
 } from "@/lib/licenses"
 
 import * as keygen from "@/keygen"
+import * as Meters from "@/components/meters"
 import * as Property from "@/components/property"
 import * as Licenses from "@/components/licenses"
 import * as Attribute from "@/components/attribute"
 import * as EventLogs from "@/components/event-logs"
+import * as Skeletons from "@/components/skeletons"
 import Can from "@/components/can"
 import Metadata from "@/components/metadata"
 import PageHeader from "@/components/page-header"
@@ -157,6 +163,18 @@ export default function LicenseDetails() {
     isError: entitlementsError,
   } = useListLicenseEntitlements(id)
 
+  const { isEE } = useEdition()
+  const { can } = usePermissions()
+  const {
+    data: meters = [],
+    isLoading: metersLoading,
+    isFetching: metersFetching,
+    error: metersError,
+  } = useListLicenseMeters(id, undefined, {
+    enabled: isEE && can("meter.read"),
+  })
+  const metersLocked = !isEE || isMetersEntitlementMissing(metersError)
+
   const {
     data: licenseUsers = [],
     isLoading: licenseUsersLoading,
@@ -180,6 +198,8 @@ export default function LicenseDetails() {
     attributes: false,
     entitlements: false,
     checkOut: false,
+    consume: false,
+    consumptions: false,
   })
 
   if (licenseError && !licenseFetching) {
@@ -307,6 +327,7 @@ export default function LicenseDetails() {
                 "license.check-in",
                 "license.check-out",
                 "license.usage.reset",
+                "consumption.create",
               ]}
             >
               <DropdownMenu>
@@ -415,6 +436,20 @@ export default function LicenseDetails() {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                   </Can>
+                  {!metersLocked && (
+                    <Can permission="consumption.create">
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          toggleOpen("consume", true)
+                          e.currentTarget.blur()
+                        }}
+                        className="pb-2 text-base"
+                      >
+                        Record consumption
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </Can>
+                  )}
                   <Can permission="license.usage.reset">
                     <DropdownMenuItem
                       onClick={(e) => {
@@ -439,6 +474,7 @@ export default function LicenseDetails() {
                   "license.check-in",
                   "license.check-out",
                   "license.usage.reset",
+                  "consumption.create",
                 ]}
               >
                 <DropdownMenu>
@@ -505,6 +541,19 @@ export default function LicenseDetails() {
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                     </Can>
+                    {!metersLocked && (
+                      <Can permission="consumption.create">
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            toggleOpen("consume", true)
+                            e.currentTarget.blur()
+                          }}
+                        >
+                          Record consumption
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </Can>
+                    )}
                     <Can permission="license.usage.reset">
                       <DropdownMenuItem
                         onClick={(e) => {
@@ -761,6 +810,75 @@ export default function LicenseDetails() {
                     </span>
                   )}
                 </CollapsibleCard>
+
+                {metersLocked ? (
+                  <CollapsibleCard title="Meters" contentClass="p-0">
+                    <Meters.Upgrade className="h-64">
+                      <Skeletons.LicenseMeters />
+                    </Meters.Upgrade>
+                  </CollapsibleCard>
+                ) : (
+                  <Can permission="meter.read">
+                    <CollapsibleCard
+                      title="Meters"
+                      footer={
+                        <Can permission="consumption.read">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => toggleOpen("consumptions", true)}
+                            className="h-12 w-full rounded-t-none rounded-b-sm border-t border-accent text-sm text-primary transition-colors hover:bg-background-2"
+                          >
+                            View all license consumptions
+                          </Button>
+                        </Can>
+                      }
+                    >
+                      {metersError ? (
+                        <Badge variant="destructive">ERROR</Badge>
+                      ) : metersLoading || metersFetching ? (
+                        <div className="flex w-full justify-between">
+                          <Skeleton className="h-5 w-48 rounded-sm" />
+                          <Skeleton className="h-5 w-24 rounded-sm" />
+                        </div>
+                      ) : meters.length > 0 ? (
+                        meters.map((meter) => {
+                          const { limit } = meter.attributes
+                          const { count, consumed, remaining } = meter.meta
+
+                          return (
+                            <div
+                              key={meter.id}
+                              className="flex items-center justify-between"
+                            >
+                              <ResourceLink
+                                linkage={meter.relationships.entitlement?.data}
+                              />
+
+                              <TooltipBadge
+                                value={
+                                  limit == null
+                                    ? String(count)
+                                    : `${count} / ${limit}`
+                                }
+                                variant="secondary"
+                                tooltip={
+                                  remaining == null
+                                    ? `${consumed} consumed, unlimited`
+                                    : `${consumed} consumed, ${remaining} remaining`
+                                }
+                              />
+                            </div>
+                          )
+                        })
+                      ) : (
+                        <span className="px-2 text-sm text-content-subdued">
+                          None
+                        </span>
+                      )}
+                    </CollapsibleCard>
+                  </Can>
+                )}
 
                 <CollapsibleCard
                   title="Users"
@@ -1380,6 +1498,22 @@ export default function LicenseDetails() {
           open={open.entitlements}
           onOpenChange={(value) => toggleOpen("entitlements", value)}
           title={`${license.attributes.name || truncateId(id)} entitlements`}
+        />
+      )}
+
+      {license && (
+        <Licenses.Form.Consume
+          id={license.id}
+          open={open.consume}
+          onOpenChange={(value) => toggleOpen("consume", value)}
+        />
+      )}
+
+      {license && (
+        <Licenses.Dialog.Consumptions
+          id={license.id}
+          open={open.consumptions}
+          onOpenChange={(value) => toggleOpen("consumptions", value)}
         />
       )}
     </section>

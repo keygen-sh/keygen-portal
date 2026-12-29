@@ -9,6 +9,7 @@ import { Entitlement } from "@/types/entitlements"
 
 import * as keygen from "@/keygen"
 import { diff } from "@/lib/utils"
+import { invalidateLicenseMeters } from "@/queries/utils"
 
 export function useGetEntitlement(entitlementId: string) {
   const { code } = useEnvironment()
@@ -143,6 +144,10 @@ export function useRemoveEntitlement(entitlementId: string) {
       await queryClient.invalidateQueries({
         queryKey: ["entitlements", { environment: code }],
       })
+      await queryClient.invalidateQueries({
+        queryKey: ["meters", { environment: code }],
+      })
+      await invalidateLicenseMeters(queryClient)
       queryClient.removeQueries({
         queryKey: ["entitlements", entitlementId, { environment: code }],
       })
